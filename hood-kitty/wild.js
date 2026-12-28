@@ -4,8 +4,8 @@ const moves={
  electric:['STORM','Storm','Lightning leaps between five targets',1270],
  celestial:['SUN','Sun pillar','A delayed strike grants brief cover',860],
  necro:['PACK','Grave pack','Ghost cats and rats hunt moving targets',370],
- vampire:['DRAIN','Blood drain','Bleed nearby foes and recover a heart',520],
- plague:['VENOM','Venom','Spit leaves a contagious green cloud',155],
+ vampire:['POOP','Litter Box','Turn and spray up to four foes for a heart',520],
+ plague:['FARTS','Farts','Blast a lingering stink cloud that spreads to nearby foes',155],
  tank:['BOOM','Bazooka','Lob bombs with B or hold to fire',200],
  shadow:['BLINK','Night slash','Blink through a lane of enemies with N',700]
 };
@@ -50,7 +50,7 @@ function effect(type,x,y,X,Y,color,duration,extra={}){
  run.effects.push({type,x,y,X,Y,color,born:run.time,duration,...extra})
 }
 function nightSlash(x,y,X,Y){
- effect('shade',x,y,X,Y,'#bc8cff',.27);
+ effect('shade',x,y,X,Y,'#bc8cff',.34,{dir:cat.dir,size:cat.size,z:cat.z});
  const dx=X-x,dy=Y-y;
  for(const e of foes){
   if(e.dead||e.untargetable)continue;
@@ -66,7 +66,7 @@ function specialCast(){
  const boss=run.hunt!=null&&!run.warning&&!run.buried&&abs(run.hunt-p.x)<205;
  const e=nearest(p.x,p.y,210,p.dir);
  const X=boss?run.hunt:e?.x??p.x+120*p.dir,Y=boss?p.y:e?.y??p.y;
- cue(moves[id][3],id==='plague'?58:1450,.12,.16,p.x);
+ if(id==='plague'||id==='vampire')comicBurst(id==='vampire',p.x);else cue(moves[id][3],1450,.12,.16,p.x);
  if(id==='berserk'){
   p.swing=.24;p.spin=true;p.slashDir=p.dir;p.fierce=true;
   wave(p.x,p.y,run.fury?137:100,color,1.6);bossAt(p.x,100,3);
@@ -81,32 +81,22 @@ function specialCast(){
    x=target.x;y=target.y;impactEnemy(target,p.dir,1,'STORM',k>0)
   }
  }else if(id==='celestial'){
-  effect('sun',X,Y,X,Y,color,.33);p.inv=Math.max(p.inv,.32)
+  effect('sun',p.x,p.y,X,Y,color,.33,{z:p.z,size:p.size,dir:Math.sign(X-p.x)||p.dir});p.inv=Math.max(p.inv,.32)
  }else if(id==='necro'){
   for(let i=0;i<(run.fury?6:3);i++)effect('pack',p.x-i*p.dir*14,clamp(p.y+(i%3-1)*22,174,280),X,Y,color,1.45,{rat:i%2,dir:p.dir})
- }else if(id==='vampire'){
-  let count=0;
-  for(const target of foes){
-   if(target.dead||target.untargetable||target.bleed||Math.hypot(target.x-p.x,(target.y-p.y)*1.5)>130)continue;
-   target.bleed=run.time+.36;target.stun=Math.max(target.stun,.4);
-   effect('blood',target.x,target.y,p.x,p.y,color,.36);
-   if(++count===4)break
-  }
-  if(bossAt(p.x,130,2)||count)p.hp=Math.min(4,p.hp+1);
-  if(!count)effect('blood',p.x+70*p.dir,p.y,p.x,p.y,color,.36)
- }else effect('spit',p.x,p.y,X,Y,color,.23)
+ }else rearBurst(p,id,X,Y)
 }
 function wildTick(dt){
  while(run.scrap.length&&run.time-run.scrap[0].born>.88)run.scrap.shift();
  if(run.heldMove&&run.time>=run.heldMove.next){specialCast();run.heldMove.next=run.time+.31}
  for(const e of foes){
   if(e.dead)continue;
-  if(e.bleed<=run.time||e.infected<=run.time){
+  if(e.splatted<=run.time||e.infected<=run.time){
    if(e.infected&&e.spread){
     for(const o of foes)if(!o.dead&&!o.infected&&Math.hypot(e.x-o.x,e.y-o.y)<62)o.infected=run.time+.3
    }
-   emit(e.x,e.y-22,6,e.bleed?'#ed4160':'#c5ff43',.7);
-   impactEnemy(e,Math.sign(e.x-cat.x)||1,1,'DRAIN')
+   emit(e.x,e.y-22,6,e.splatted?'#9e542b':'#c5ff43',.7);
+   impactEnemy(e,Math.sign(e.x-cat.x)||1,1,e.splatted?'SPLAT':'STINK')
   }
  }
  const list=run.effects;
@@ -138,7 +128,7 @@ function wildTick(dt){
    bossAt(q.x,q.reach,1)
   }
   if(q.type==='sun'){wave(q.X,q.Y,78,q.color,1.45);bossAt(q.X,78,3)}
-  if(q.type==='spit'){
+  if(q.type==='gas'){
    q.type='fog';q.born=run.time;q.duration=2.1;bossAt(q.X,65,2);continue
   }
   list.splice(i,1)
@@ -194,16 +184,13 @@ function wildDraw(project){
   }else if(q.type==='fog'){
    for(let j=0;j<5;j++)halo(X+(j-2)*21,Y-13-6*sin(t*6+j),32,24,c+'88')
   }else if(q.type==='sun'){
-   stroke('#ffb63488',8+u*16,x,0,x,y);stroke(white,2+u*5,x,0,x,y);oval(x,y,29*u,9*u,c)
+   pathBlur(q,project,u);stroke('#ffb63488',8+u*16,X,0,X,Y);stroke(white,2+u*5,X,0,X,Y);oval(X,Y,29*u,9*u,c)
   }else if(q.type==='bolt'){
    const path=[];for(let j=0;j<=8;j++)path.push(x+(X-x)*j/8,y-26+(Y-y)*j/8+(j%2?sin(t*51+j)*13:0));
    stroke('#3877ed',6,...path);stroke(c,2,...path)
   }else if(q.type==='shade'){
-   stroke('#924dff77',21,x,y-15,X,Y-15);stroke(c,3,x,y-15,X,Y-15)
-  }else{
-   const a=x+(X-x)*u,b=y-14+(Y-y)*u-30*sin(u*Math.PI);
-   halo(a,b,19,19,c+'cc');oval(a,b,6,5,c)
-  }
+   pathBlur(q,project,u)
+  }else drawBurst(q,x,y,X,Y,u)
  }
 }
 function flatCritter(o,x,y){
@@ -285,4 +272,77 @@ function shedParts(oldHP){
   for(const side of [-1,1])run.scrap.push({i,side,x:run.hunt,y:cat.y,born:run.time});
   burstAt(run.hunt,cat.y-64,'#ffab57',10,cat.y,1.35)
  }
+}
+
+// A short presentation-only pivot keeps steering, targeting and dash momentum intact.
+function sprayPose(){
+ const q=run.turn;
+ if(!q||run.time>=q.end)return null;
+ const weight=clamp(Math.min((run.time-q.start)/.075,(q.end-run.time)/.09),0,1);
+ return {dir:q.dir,weight:weight*weight*(3-2*weight)}
+}
+function rearBurst(p,id,X,Y){
+ const poop=id==='vampire',dir=Math.sign(X-p.x)||p.dir;
+ const old=run.turn;
+ run.turn={dir:-dir,start:old&&old.dir===-dir&&old.end>run.time+.08?old.start:run.time,end:run.time+.43};
+ const x=p.x+dir*17*p.size,z=p.z+19*p.size;
+ if(!poop){
+  effect('gas',x,p.y,X,Y,'#baff49',.26,{z,dir});return
+ }
+ let count=0;
+ const spray=(a,b)=>effect('litter',x,p.y,a,b,'#a45c2b',.36,{z,dir});
+ for(const target of foes){
+  const dx=target.x-p.x,dy=target.y-p.y;
+  if(target.dead||target.past||target.untargetable||target.splatted||dir*dx< -12||Math.hypot(dx,dy*1.5)>130)continue;
+  target.splatted=run.time+.36;target.stun=Math.max(target.stun,.4);
+  spray(target.x,target.y);if(++count===4)break
+ }
+ const hit=run.hunt!=null&&(run.hunt-p.x)*dir>=-12&&bossAt(p.x,130,2);
+ if(hit||count)p.hp=Math.min(4,p.hp+1);
+ if(hit||!count)spray(p.x+dir*Math.min(130,abs(X-p.x)||90),Y)
+}
+function drawBurst(q,x,y,X,Y,u){
+ const s=clamp((u-.21)/.79,0,1);
+ if(!s)return;
+ const a=x+(X-x)*s,b=y+(Y-y)*s-q.z*(1-s)-23*s;
+ if(q.type==='gas'){
+  for(let j=0;j<6;j++){
+   const k=Math.max(0,s-j*.08),r=5+12*k;
+   const cx=x+(X-x)*k,cy=y+(Y-y)*k-q.z*(1-k)-22*k+sin(j*4)*7;
+   oval(cx,cy,r,r*.8,j%2?'#9dae3699':'#c8ed5eaa')
+  }
+  return
+ }
+ for(let j=-2;j<=2;j++){
+  const v=clamp(s-.042*abs(j),0,1),h=sin(v*Math.PI);
+  const cx=a-q.dir*(s-v)*abs(X-x)+j*4*s,cy=b-h*(18+j*10)+j*5*s;
+  const r=4+(j===0?2:0);
+  oval(cx,cy,r+1,r*.87+1,'#402219',j+h);
+  oval(cx,cy-1,r,r*.87,'#975026',j+h);
+  oval(cx-1,cy-2,1.8,1,'#e5a55e');
+  oval(cx-8*q.dir,cy+4,1.4,1.2,'#f5c989')
+ }
+}
+// Draw a bounded sequence of tinted cat silhouettes instead of blurring the HUD.
+function pathBlur(q,project,u){
+ const [x,y]=project(q.x,q.y),[X,Y]=project(q.X,q.Y);
+ const sun=q.type==='sun',end=sun?Math.min(1,u*1.8):1;
+ const n=steady||reduced?1:frameCost>30?4:9;
+ const alpha=(1-u*u)*(sun?.63:.76);
+ const from=y-q.z-17,to=Y-(sun?21:q.z+17);
+ g.save();g.globalAlpha=alpha*.5;
+ for(let j=-1;j<=1;j++)stroke(q.color,1.6,x,from+j*6,x+(X-x)*end,from+(to-from)*end+j*6);
+ for(let j=0;j<n;j++){
+  const f=j/n,v=end*f;
+  g.save();g.globalAlpha=alpha*(.14+.7*f);
+  g.translate(x+(X-x)*v,from+(to-from)*v);
+  g.scale(q.dir*q.size,q.size);
+  const c=q.color;
+  oval(0,0,17,7,c);oval(14,-6,9,8,c);
+  shape(c,7,-9,8,-19,14,-12,21,-18,21,-5);
+  stroke(c,3,-11,-2,-24,-4,-32,-12);
+  stroke(c,4,-10,2,-21,8);stroke(c,4,8,2,21,5);
+  oval(18,-7,2,1.3,white);g.restore()
+ }
+ g.restore()
 }

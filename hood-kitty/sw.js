@@ -1,4 +1,4 @@
-const FILES=["alley.js","arcade.css","arsenal.js","art.js","feel.js","game.js","hiss.wav","index.html","install.js","instinct.js","kitty-180.png","kitty-192.png","kitty-512.png","manifest.webmanifest","mix.js","nest.js","power.js","shaders.js","street.js","surfaces.png","three-LICENSE.txt","three.min.js","thump.wav","wild.js"],CACHE='hoodkitty-1dc583725d7af2';
+const FILES=["alley.js","arcade.css","arsenal.js","art.js","feel.js","game.js","hiss.wav","index.html","install.js","instinct.js","kitty-180.png","kitty-192.png","kitty-512.png","manifest.webmanifest","mix.js","nest.js","power.js","shaders.js","street.js","surfaces.png","three-LICENSE.txt","three.min.js","thump.wav","wild.js"],CACHE='hoodkitty-052d569cac41f2';
 const root=new URL('./',self.location.href);
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(CACHE);

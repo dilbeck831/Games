@@ -119,3 +119,16 @@ function whisper(x){
  }
  gain.gain.value=.0001;gain.gain.linearRampToValueAtTime(.12,now+.18);gain.gain.linearRampToValueAtTime(.025,now+.31);gain.gain.linearRampToValueAtTime(.1,now+.49);gain.gain.exponentialRampToValueAtTime(.0001,now+.93);pan(gain,x);src.start();src.stop(now+.95)
 }
+function comicBurst(litter,x){
+ if(!mix||muted||ac.currentTime<(mix.nextPuff||0))return;
+ const now=ac.currentTime;mix.nextPuff=now+.07;
+ const src=ac.createOscillator(),v=ac.createGain(),filter=ac.createBiquadFilter();
+ src.type=litter?'triangle':'sawtooth';filter.type='lowpass';filter.frequency.value=litter?850:440;
+ for(let i=0;i<9;i++){
+  const at=now+.05+i*.029;
+  src.frequency.setValueAtTime((litter?230:112)*(1-.057*i)*(i%2?.67:1),at);
+  v.gain.setValueAtTime(.001,at);v.gain.linearRampToValueAtTime(litter?.22:.15,at+.006);
+  v.gain.exponentialRampToValueAtTime(litter?.001:.034,at+.028)
+ }
+ v.gain.linearRampToValueAtTime(0,now+.33);src.connect(filter).connect(v);pan(v,x);src.start(now+.05);src.stop(now+.34)
+}

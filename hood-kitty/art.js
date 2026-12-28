@@ -11,7 +11,7 @@ function tabby(o,x,y){
 if(o.inv>0&&Math.floor(t*16)%2)g.globalAlpha=.54;
 let moving=o.moving||0,a=o.step,air=o.z>0,bb=air?-1:abs(sin(a))*moving*2+sin(t*3)*.35;
 if(o.power>0)halo(x,y-o.z-32,79,59,'#aaff4290');
-g.save();g.translate(x,y-o.z);g.scale(o.dir*o.size,o.size);g.rotate(o.tilt-o.recoil);
+g.save();g.translate(x,y-o.z);const turn=sprayPose();g.scale((turn&&turn.weight>.5?turn.dir:o.dir)*o.size,o.size);g.rotate(o.tilt-o.recoil-(turn?.weight||0)*.17);
 g.scale(1+o.squash*.52,1-o.squash);
 if(o.dash>dashDelay-dashTime)for(let i=0;i<5;i++)stroke('#86ffe3aa',1,-16,-6-i*3,-31-i*4,-5-i*3);
 let tail=[-11,-14-bb,-19,-13-bb,-25,-16+sin(t*5)*2,-29,-25+moving*6,-27+sin(t*4)*3+o.tail,-31+moving*7];

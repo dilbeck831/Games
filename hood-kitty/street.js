@@ -370,7 +370,7 @@ function makeStreet(){
      beam(23,head-4,s*4,24,head-11,s*4,1.6,cream,'solid','cone');
      beam(12,head+7,s*6,19,head-2,s*9,1.5,0xe01c44,'light')
     }
-    if(!mini&&run.plague)dot(24,head-7+sin(t*9),s*2,1,2,1,0xafff3a,'light');
+
     if(swipe>.1||rush)beam(19,head+5,7*s,25,head+3.6,7*s,1.1,rush?0xc72721:rust);
     egg(22.6,head+1.6,s*5,2.55,3,2.5,0x40291b);
     egg(23.2,head+1.6,s*5.3,2.22,2.64,2.3,run.fury?0xffdf42:run.berserk?0xff3120:run.electric?0x45cfff:0xa2ce70,run.fury||run.berserk||run.electric?'light':'glass');
@@ -907,7 +907,10 @@ function makeStreet(){
      if(lightMode&&(o===cat||o.kind==2||o.kind==3))ao(o.x+11*a,z-8,62*a,24*a);
      ao(o.x,z,o===cat?67*a:o.kind===4?115:o.kind===2?57:o.kind===3?65:36,o.kind===3?53:28*a);
      if(o===cat){
-       group(o.x,o.z,z,a,(o.dir>0?-.17:PI+.17)+(o.spin&&o.swing>0?2*PI*o.swing/.24:0));
+       const turn=sprayPose(),base=o.dir>0?-.17:PI+.17;
+       const yaw=turn?base+((turn.dir>0?-.17:PI+.17)-base)*turn.weight:base+(o.spin&&o.swing>0?2*PI*o.swing/.24:0);
+       group(o.x,o.z,z,a,yaw);
+       if(turn)parent.multiply(local.makeRotationZ(-.17*turn.weight));
        if(o.thrown)parent.multiply(local.makeRotationZ(-.7*sin(o.thrown*PI)));
        if(o.slide)parent.scale(axis.set(1.16,.36,1));
        if(o.slam)parent.multiply(local.makeRotationZ(-.62));

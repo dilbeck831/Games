@@ -118,7 +118,7 @@ function districtObjects(district,stage){
  }
  return {foods,foes,boxs,boosts}
 }
-function populate(){run.event=neighborhood(district);run.scrap=[];run.flight=null;run.grounded=0;run.altitude=78;run.birdY=cat.y;run.hunt=null;run.warning=false;run.stagger=run.flashHit=0;run.effects=[];run.beast=null;run.buried=false;run.mark=null;run.shells=[];run.blades=[];run.pulses=[];run.trails=[];run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
+function populate(){run.turn=null;run.event=neighborhood(district);run.scrap=[];run.flight=null;run.grounded=0;run.altitude=78;run.birdY=cat.y;run.hunt=null;run.warning=false;run.stagger=run.flashHit=0;run.effects=[];run.beast=null;run.buried=false;run.mark=null;run.shells=[];run.blades=[];run.pulses=[];run.trails=[];run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
  blocks.clear();finish=(district-originBlock)*LENGTH-72;meals=0;
  ({foods,foes,boxs,boosts}=districtObjects(district,stage));
  ahead=Object.values(districtObjects(district+1,stage%3+1)).flat().map(o=>({...o,past:true}));
