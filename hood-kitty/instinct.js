@@ -83,14 +83,19 @@ const forms=[
  {name:'Berserker',pair:[0,5],flag:'berserk',color:'#ff6e48'},
  {name:'Thunder Cat',pair:[1,4],flag:'electric',color:'#74eeff'},
  {name:'Shadow Cat',pair:[1,5],flag:'shadow',color:'#b98cff'},
- {name:'Celestial Cat',pair:[2,4],flag:'celestial',color:'#ffde80'}
+ {name:'Celestial Cat',pair:[2,4],flag:'celestial',color:'#ffde80'},
+ {name:'Necro Cat',pair:[0,4],flag:'necro',color:'#6affc0'},
+ {name:'Vampire Cat',pair:[0,3],flag:'vampire',color:'#ff536d'},
+ {name:'Plague Cat',pair:[3,5],flag:'plague',color:'#baff49'}
 ];
 function unlockWith(id){
  return forms.find(f=>!run[f.flag]&&f.pair.includes(id)&&f.pair.every(i=>i===id||run.level[i]||run.learned[i]))
 }
 function evolve(f){
  if(!f)return;
- run[f.flag]=true;run.glow=1.2;cue(140,990,.16,.5);
+ run[f.flag]=true;
+ if(!['tank','shadow'].includes(f.flag)){run.moves.push(f.flag);run.active=f.flag}
+ run.glow=1.2;cue(140,990,.16,.5);
  emit(cat.x,cat.y-22,24,f.color,1.45);say(f.name.toUpperCase()+'  EVOLVED!')
 }
 function strikeChain(first){
@@ -196,7 +201,7 @@ function survive(){
  say('NINE LIVES   /   BACK IN ACTION');emit(cat.x,cat.y-25,22,mint,1.4);cue(240,1200,.15,.42)
 }
 function hitSpirit(p,aim,reach,power){
- if(run.hunt==null||run.warning)return;
+ if(run.hunt==null||run.warning||run.buried)return;
  const dx=run.hunt-p.x;
  if(abs(dx)>reach||(aim&&Math.sign(dx)*aim.x<.64))return;
  const x=run.hunt;
@@ -207,7 +212,8 @@ function hitSpirit(p,aim,reach,power){
    run.hunt-=12;run.stagger=.17;
    return
  }
- run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;run.dread=0;
+ if(run.beast==='king')swarm(x,cat.y,3);
+ run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;run.dread=0;
  cat.hp=4;run.level[2]+=2;knockout();
  reward(x,p.y-64,'BANISHED',1500,mint);say(run.spirit+' DOWN   +2 SHIELDS');cue(188,1340,.18,.55)
 }

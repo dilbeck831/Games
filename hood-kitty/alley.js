@@ -235,7 +235,7 @@ function streetTick(dt,p,b,oldZ,fall){
 }
 function haunt(dt){
  const d=cat.x-(finish+72-LENGTH);
- run.sighting=district%5===2&&d>635&&d<990?finish-204:null;
+ run.sighting=!run.beast&&district%5===2&&d>635&&d<990?finish-204:null;
  const kittensNearby=d>967&&d<1180;
  run.quiet=kittensNearby&&(run.hunt!=null||foes.some(e=>!e.dead&&abs(e.x-cat.x)<105));
  if(kittensNearby&&!run.quiet&&run.time>=(run.callAt||0)){

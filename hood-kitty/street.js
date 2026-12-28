@@ -271,6 +271,13 @@ function makeStreet(){
      beam(x+1,y+2,s*8,x+5,y-4,s*8,.96,0x7bfdff,'light','cone')
    }
    const rank=Math.min(4,razor+(run.fury?3:0)),flare=run.glow>0?sin(run.glow*PI/1.2):0;
+   if(!mini)for(const s of [-1,1]){
+    if(run.necro){
+     for(let i=0;i<3;i++)beam(-13+i*5,y+9,s*6,-9+i*5,y-3,s*12,1.7,0xffe7c1,'solid');
+     form('cone',-13,y+15+sin(t*11)*2,s*6,3,12,3,0x4effaa,'light')
+    }
+    if(run.plague)for(let i=0;i<3;i++)beam(6-i*6,y+6,s*11,2-i*6,y+1,s*12,1.1,0xadff30,'light')
+   }
    if(run.tank&&!mini){
     beam(-20,y+10,6,12,y+22,6,4,0x243543,'iron');
     beam(8,y+20.5,6,14,y+23,6,5,0xffa533,'iron');
@@ -357,6 +364,11 @@ function makeStreet(){
     form('cone',14,head+8,5.5*s,4.9,11,4.2,ginger,'fur',s*.25,0,.17+.68*Math.max(juice.threat,run.dread));
     form('cone',15.4,head+8,6*s,3.45,8,3.3,0xdd885e,'solid',s*.25,0,.14+.68*Math.max(juice.threat,run.dread));
     egg(20,head-2,s*4,6,4.6,4.6,cream);
+    if(!mini&&run.vampire){
+     beam(23,head-4,s*4,24,head-11,s*4,1.6,cream,'solid','cone');
+     beam(12,head+7,s*6,19,head-2,s*9,1.5,0xe01c44,'light')
+    }
+    if(!mini&&run.plague)dot(24,head-7+sin(t*9),s*2,1,2,1,0xafff3a,'light');
     if(swipe>.1||rush)beam(19,head+5,7*s,25,head+3.6,7*s,1.1,rush?0xc72721:rust);
     egg(22.6,head+1.6,s*5,2.55,3,2.5,0x40291b);
     egg(23.2,head+1.6,s*5.3,2.22,2.64,2.3,run.fury?0xffdf42:run.berserk?0xff3120:run.electric?0x45cfff:0xa2ce70,run.fury||run.berserk||run.electric?'light':'glass');
@@ -383,6 +395,53 @@ function makeStreet(){
     let tint=!mini&&run.gear>=2&&j>8?0xc06cff:run.electric&&j>8?0x42deff:rush&&j>6?(j%2?0xff402d:0xffb350):j>10?cream:j%3===0?rust:ginger;
     beam(...prev,...q,2.75-u*.85,tint,rush&&j>6?'light':'fur');dot(...q,2.72-u*.85,2.72-u*.85,2.72-u*.85,tint,'fur');prev=q
    }
+ }
+ function beastModel(dog,step,king=false){
+   const body=king?0x554169:dog?0x9c512f:0x746076,skin=dog?0x432a29:0xef99a3;
+   const y=(dog?17:10)+abs(sin(step))*(dog?2.8:1.3);
+   egg(0,y,0,16,9,8,body,'fur');
+   egg(13,y+5,0,9,8,7,body,'fur');
+   egg(20,y+3,0,dog?8:6,4,5,dog?0xe6b378:0xac8493,'fur');
+   dot(25,y+4,0,2,2,3,black);
+   for(const s of [-1,1]){
+    if(dog)form('cone',10,y+14,s*5,4,12,4,skin,'fur',s*.22,0,.2);
+    else dot(10,y+11,s*6,4,5,2,skin);
+    dot(17,y+7,s*6,1.7,1.4,1.3,king?0xffdb3a:0xff3a22,'light');
+    if(dog||king)beam(22,y+2,s*3,22,y-3,s*3,1.5,cream,'solid','cone');
+    for(const j of [-1,1]){
+      const x=j*10+s*j*5*sin(step);
+      beam(j*9,y,s*5,x,3,s*5,dog?3:2,body,'fur');
+      dot(x+1,2,s*5,4,2,2,skin)
+    }
+   }
+   beam(-11,y,0,-23,y+(dog?9:-4),0,dog?3:1.3,skin);
+   beam(-23,y+(dog?9:-4),0,-32,y+sin(t*9)*4,0,dog?2:1,skin);
+   if(dog)beam(9,y-6,0,9,y+8,0,8.3,0xb4222e,'iron');
+   if(king){
+    form('rod',12,y+14,0,8,4,8,0xffaf1b,'iron');
+    for(let i=-1;i<=1;i++)form('cone',12+5*i,y+18,4,2.8,9,3,0xffd442,'light')
+   }
+ }
+ function golem(){
+   const bob=sin(t*7)*3,steel=run.flashHit?0xffdaa3:0x416567;
+   const lift=run.mark?clamp(1-(run.mark.at-run.time),0,1)*75:0;
+   for(let s of [-1,1]){
+    box(s*16,21+s*bob,0,20,36,22,0x383741,'iron');
+    box(s*17,7+s*bob,4,25,12,33,steel,'iron');
+    beam(s*24,77+bob,0,s*47,39+lift,6,10,0x605468,'iron');
+    box(s*49,32+lift,8,24,31,26,0xae643f,'iron');
+    for(let i=-1;i<=1;i++)box(s*49+i*7,18+lift,14,5,13,17,0x403948,'iron')
+   }
+   box(0,61+bob,0,61,52,37,steel,'iron');
+   box(0,86+bob,0,66,6,41,0x293848,'iron');
+   if(run.spiritHP>run.maxHP*.66){
+    box(0,60+bob,20,34,37,7,0xdfd5ae);
+    dot(0,57+bob,24,13,13,3,0x243139,'glass');dot(0,57+bob,27,9,9,2,0x4a7482,'glass')
+   }else for(let i=-2;i<=2;i++)box(i*9,61+bob,20,4,30,4,0xff6028,'light');
+   if(!run.split)for(let s of [-1,1])box(s*32,82+bob,0,22,19,34,0xe8a038,'iron');
+   box(0,101+bob,0,34,23,26,0x8c8180,'iron');
+   box(0,101+bob,14,29,13,3,0x251d30);
+   for(let s of [-1,1])box(s*7,101+bob,16,8,4,3,0xff4932,'light')
  }
  function person(o){
   const jacket=o.rider?[0xffb649,0x45aac1,0xac5895][o.seat]:[0x99412e,0x426257,0x695778,0x87603b][o.id%4],skin=o.id%2?0x945538:0xc8865b,pants=0x3e4956;
@@ -776,7 +835,10 @@ function makeStreet(){
    if(run.hunt!=null||run.sighting){
      group(run.sighting||run.hunt,0,run.sighting?-135:run.warning?-118:Z(cat.y),run.sighting?.7:run.warning?.8+.2*run.dread:1);
      const dark=run.flashHit?0xffe6bb:0x0c0919;
-     if(run.ghost&&run.hunt!=null){
+     if(run.beast==='king'&&run.hunt!=null){
+       if(!run.buried){group(run.hunt,0,run.warning?-118:Z(cat.y),run.warning?1.9:2.35,-.65);beastModel(false,t*11,true)}
+     }else if(run.beast==='golem'&&run.hunt!=null)golem();
+     else if(run.ghost&&run.hunt!=null){
        egg(0,89,0,18,26,16,run.flashHit?0xffffff:0x88b8ca,'cloth');
        egg(0,92,12,14,17,7,dark);
        for(let j=-1;j<=1;j++){
@@ -823,6 +885,14 @@ function makeStreet(){
        }
      }else if(o.kind===2){
        const side=o.dir>0?-.55:PI+.55;
+       if(o.species){
+        if(!o.dead||o.age<.48){
+         const k=o.dead?Math.max(.01,1-o.age/.48):1;
+         group(o.x,o.dead?sin(o.age*6.5)*26:0,z,k*(o.species==='dog'?1.1:.76),side);
+         beastModel(o.species==='dog',o.step);parent.identity()
+        }
+        continue
+       }
        const seat=(o.dir>0?-1.57:4.71)+(o.elder?-.58:o.seat===1?.18:.65);
        const angle=o.rider?side+(seat-side)*restWeight(o):side;
        group(o.x,startleHeight(o),z,o.school?.68:o.elder?.92:1,o.dead?0:angle);person(o);parent.identity()

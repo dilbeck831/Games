@@ -28,7 +28,7 @@ function cast(key){
   const x=p.x,y=p.y;
   p.x=clamp(x+95*(a||(!b?p.dir:0)),Math.max(22,finish-LENGTH-210),finish+12);
   p.y=clamp(y+78*b,174,280);p.dir=Math.sign(p.x-x)||p.dir;
-  run.hiddenUntil=run.time+1.05;
+  run.hiddenUntil=run.time+1.05;nightSlash(x,y,p.x,p.y);
   for(let j=0;j<=6;j++)emit(x+(p.x-x)*j/6,y+(p.y-y)*j/6-15,3,'#a784ef',.8);
   swish(1,p.x,660)
  }else{
@@ -42,7 +42,8 @@ function cast(key){
    const score=value-(run.shells.some(q=>Math.hypot(q.X-e.x,q.Y-e.y)<72)?95:0);
    if(score>best){best=score;target=e}
   }
-  const X=target?.x??p.x+155*(a||(!b?p.dir:0)),Y=target?.y??clamp(p.y+100*b,174,280);
+  const hunt=run.hunt!=null&&!run.warning&&!run.buried&&abs(run.hunt-p.x)<250&&(!a||(run.hunt-p.x)*a>=0);
+  const X=hunt?run.hunt:target?.x??p.x+155*(a||(!b?p.dir:0)),Y=hunt?p.y:target?.y??clamp(p.y+100*b,174,280);
   p.dir=Math.sign(X-p.x)||p.dir;
   const launch=(x,y,arc)=>run.shells.push({x:p.x+p.dir*15,y:p.y,z:p.z+36,X:x,Y:y,born:run.time,dir:p.dir,arc});
   launch(X,Y,255+run.shells.length%3*39);
@@ -73,7 +74,7 @@ function arsenalTick(p,fast,landed){
  while(run.pulses.length&&now-run.pulses[0].born>=.32)run.pulses.shift();
  while(run.shells.length&&now-run.shells[0].born>=.42){
   const q=run.shells.shift();
-  wave(q.X,q.Y,92,'#ff9832',2.15);streetNoise({x:q.X,y:q.Y});
+  bossAt(q.X,92,2);wave(q.X,q.Y,92,'#ff9832',2.15);streetNoise({x:q.X,y:q.Y});
   for(const o of boxs)if(o.kind===6&&Math.hypot(o.x-q.X,(o.y-q.Y)*1.35)<83)strike(o,Math.sign(o.x-q.X)||q.dir,1.8,true)
  }
  if(landed&&run.gear){
@@ -114,10 +115,17 @@ function tactics(e,p,dt,dx,dy,m){
   if(u===1){e.rush=null;e.stun=.62}
   return false
  }
- if(e.id%3===0&&m>86&&m<175&&now>=(run.rushAt||0)&&!p.power&&!run.fury){
+ if(e.species==='rat'){
+  if(m<54)return false;
+  const x=dx+(e.id%3-1)*25,y=clamp(p.y+((e.id+1)%3-1)*32,174,280)-e.y;
+  const step=dt*118/Math.max(1,Math.hypot(x,y));
+  e.x+=x*step;e.y+=y*step;e.dir=Math.sign(x)||1;e.step+=dt*18;return true
+ }
+ if(e.id%3===0&&m>86&&m<(e.species?201:175)&&now>=(e.species?run.dogAt||0:run.rushAt||0)&&!p.power&&!run.fury){
   e.dir=Math.sign(dx)||1;e.windup=.52;
   e.rush={x:e.x,y:e.y,X:p.x+clamp(p.vx*.32,-46,46)+e.dir*24,Y:clamp(p.y+p.vy*.32,174,280),go:now+.52};
-  run.rushAt=now+1.85;cue(340,680,.13,.14,e.x);return true
+  if(e.species){e.rush.Y=p.y;e.rush.go=now+.34;run.dogAt=now+2.5;run.rushAt=now+1.4}
+  else run.rushAt=now+1.85;cue(340,680,.13,.14,e.x);return true
  }
  // Send wings to different intercept points, close normally at melee distance.
  if(m>49&&e.id%3){
@@ -130,6 +138,7 @@ function tactics(e,p,dt,dx,dy,m){
 function drawArsenal(project){
  const now=run.time;
  g.save();
+ wildDraw(project);
  for(const e of foes)if(!e.dead&&e.boundUntil>now){
   const [x,y]=project(e.x,e.y);
   for(let j=0;j<3;j++)stroke('#ff85c9',2,x-13,y-6-j*5,x+12,y-12-j*4)
