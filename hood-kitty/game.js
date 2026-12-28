@@ -1,7 +1,7 @@
 
 const $=s=>document.querySelector(s),c=$('#hud');let g=c.getContext('2d');const ink='#19142f',white='#fff0c6',gold='#ffbf52',mint='#63f2cd',red='#ff565d',round=Math.round,abs=Math.abs,sin=Math.sin,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),rnd=n=>{let v=sin(n*44.72)*76543;return v-Math.floor(v)};
 let w,h,topY,cam=0,t=0,stage=1,mode='ready',cat,foes,foods,finish,boxs,held={},ax=0,ay=0,stick=null,toast='',timeout=0,score=0,ac;
-const blocks=new Map(), dashDelay=1.15, dashTime=.19, normalDelay=.31, giantDelay=.22;
+const blocks=new Map(), dashDelay=.19, dashTime=.19, normalDelay=.31, giantDelay=.22;
 let pendingSize=false,scaleFactor=0,detailCap=3,slowFrames=0;
 function resize(){
   pendingSize=false;
@@ -113,7 +113,7 @@ function districtObjects(district,stage){
  }
  return {foods,foes,boxs,boosts}
 }
-function populate(){run.pulse=run.shell=run.blade=run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
+function populate(){run.shells=[];run.blades=[];run.pulses=[];run.trails=[];run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
  blocks.clear();finish=(district-originBlock)*LENGTH-72;meals=0;
  ({foods,foes,boxs,boosts}=districtObjects(district,stage));
  ahead=Object.values(districtObjects(district+1,stage%3+1)).flat().map(o=>({...o,past:true}));
@@ -139,7 +139,10 @@ function count(){return meals}
 function stop(m){menu(m)}
 function activate(){if(mode=='ready')mode='play';try{unlock()}catch{}}
 function action(k){if(mode!='ready'&&mode!='play')return;activate();let p=cat;
-if(k=='pause')return stop('pause');if(trick(k,p))return;
+if(k=='pause')return stop('pause');
+if(k==='dash')resetDash(p);
+if(k==='swipe')p.swipe=0;
+if(trick(k,p))return;
 if(k=='jump'&&p.z>0&&run.air>=run.level[1]||p[k]>0){queue[k]=.115;return}
 delete queue[k];
 if(k=='jump'){if(p.z>0)run.air++;p.v=p.dash>dashDelay-dashTime?347:275;p.squash=-.12;sound(230,640)}
@@ -173,13 +176,22 @@ $('#swipe').onpointermove=dragClaw;
 $('#swipe').onpointerup=e=>finishClaw(e.pointerId);
 $('#swipe').onpointercancel=$('#swipe').onlostpointercapture=e=>finishClaw(e.pointerId,true);
 function releaseStick(){stick=null;ax=ay=0;$('#knob').style.transform=''}
-function release(){if(cat){cancelCharge();cat.vector=cat.leap=cat.follow=null}releaseStick()}
+function release(){if(run)run.fire=null;if(cat){cancelCharge();cat.vector=cat.leap=cat.follow=null}releaseStick()}
 function drag(e){if(e.pointerId!==stick)return;let b=$('#pad').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.max(b.width*.33,Math.hypot(x,y));ax=x/m;ay=y/m;$('#knob').style.transform='translate('+ax*b.width*.33+'px,'+ay*b.height*.33+'px)'}
 $('#pad').onpointerdown=e=>{activate();if(stick!==null)return;stick=e.pointerId;e.currentTarget.setPointerCapture(stick);drag(e)};
 $('#pad').onpointermove=drag;$('#pad').onpointerup=$('#pad').onpointercancel=$('#pad').onlostpointercapture=e=>{if(e.pointerId===stick)releaseStick()};
-for(const key of ['rocket','blink'])$('#'+key).onpointerdown=e=>{e.preventDefault();cast(key)};
-onkeydown=e=>{let k=e.key.toLowerCase();if(k.startsWith('arrow')||k==' ')e.preventDefault();if(e.repeat)return;if(run.options&&/^[123]$/.test(k))return choose(+k-1);if(mode=='pause'&&(k=='escape'||k=='p'))return $('#go').click();if($('#modal').hidden==false)return;held[k]=1;if(k==='b'||k==='n')return cast(k==='b'?'rocket':'blink');if(['a','d','w','s'].includes(k)||k.startsWith('arrow'))activate();let a={j:'jump',' ':'jump',k:'swipe',l:'dash',shift:'dash',escape:'pause',p:'pause'}[k];if(k==='k')beginClaw('key');else if(a){action(a);if(a==='jump'&&!cat.leap)cat.leap={id:k,time:run.time}}};
-onkeyup=e=>{endLeap(e.key.toLowerCase());if(e.key.toLowerCase()==='k')finishClaw('key');delete held[e.key.toLowerCase()]};onblur=()=>{held={};release();if(mode=='play')stop('pause')};
+function fireDown(id){
+ if(mode!=='play'||!run.tank)return;
+ cast('rocket');run.fire={id,next:run.time+.16}
+}
+function fireUp(id){if(run.fire?.id===id)run.fire=null}
+$('#rocket').onpointerdown=e=>{
+ e.preventDefault();fireDown(e.pointerId);e.currentTarget.setPointerCapture(e.pointerId)
+};
+$('#rocket').onpointerup=$('#rocket').onlostpointercapture=$('#rocket').onpointercancel=e=>fireUp(e.pointerId);
+$('#blink').onpointerdown=e=>{e.preventDefault();cast('blink')};
+onkeydown=e=>{let k=e.key.toLowerCase();if(k.startsWith('arrow')||k==' ')e.preventDefault();if(e.repeat)return;if(run.options&&/^[123]$/.test(k))return choose(+k-1);if(mode=='pause'&&(k=='escape'||k=='p'))return $('#go').click();if($('#modal').hidden==false)return;held[k]=1;if(k==='b')return fireDown('key');if(k==='n')return cast('blink');if(['a','d','w','s'].includes(k)||k.startsWith('arrow'))activate();let a={j:'jump',' ':'jump',k:'swipe',l:'dash',shift:'dash',escape:'pause',p:'pause'}[k];if(k==='k')beginClaw('key');else if(a){action(a);if(a==='jump'&&!cat.leap)cat.leap={id:k,time:run.time}}};
+onkeyup=e=>{if(e.key.toLowerCase()==='b')fireUp('key');endLeap(e.key.toLowerCase());if(e.key.toLowerCase()==='k')finishClaw('key');delete held[e.key.toLowerCase()]};onblur=()=>{held={};release();if(mode=='play')stop('pause')};
 function axes(){let a=ax+Number(!!(held.d||held.arrowright))-Number(!!(held.a||held.arrowleft)),b=ay+Number(!!(held.s||held.arrowdown))-Number(!!(held.w||held.arrowup)),n=Math.max(1,Math.hypot(a,b));return Math.hypot(a,b)<.12?[0,0]:[a/n,b/n]}
 function update(dt){run.time+=dt;
 run.fury=Math.max(0,run.fury-dt);run.window=Math.max(0,run.window-dt);if(!run.window)run.kos=0;
@@ -252,7 +264,7 @@ for(let i=0;i<4;i++)sprite(['.##.##.','#######','#######','.#####.','..###..','.
 drawFish(left+width*.44,yy+12);label((count()>6?count()+'!':count()+'/6'),left+width*.44+10,yy+16,12,mint,'left');label(milkActive?(run.milkGuard?'+1 SHIELD':'+1 HEART'):cat.power?'GIANT '+Math.ceil(cat.power)+'s':run.bag?'BAG '+run.bag:run.level[2]?'SHIELD '+run.level[2]:'SCORE',left+width-8,yy+14,10,milkActive?mint:cat.power?lime:gold,'right');label(String(score).padStart(6,'0'),left+width-8,yy+28,10,white,'right');
 r(left+width*.37,yy+24,width*.31,3,'#534268');r(left+width*.37,yy+24,width*.31*clamp(1-(finish-cat.x)/LENGTH,0,1),3,mint);
 drawRecap();
-for(let k of ['dash','swipe'])$('#'+k+' i').style.height=100*Math.max(0,cat[k])/(k=='dash'?dashDelay:cat.attackDelay||normalDelay)+'%'}
+}
 let last=performance.now(), frameCost=16,rawFrame=0;
 function loop(now){
  rawFrame=now-last;

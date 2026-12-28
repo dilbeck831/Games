@@ -47,11 +47,11 @@ function instinct(dt,p){
  const look=p.focus?clamp((p.focus.y-p.y)/38,-1,1):0;
  p.gaze=ease(p.gaze||0,look,14,dt);
  if(h&&p.charging)p.charge+=dt;
- if(p.swipe>0)return;
+
  if(p.follow){
    const aim=p.follow;p.follow=null;p.charged=true;claw(p,aim);p.charged=false;cue(145,960,.12,.2);return
  }
- if(!h||h.dragged)return;
+ if(!h||h.dragged||p.swipe>0)return;
  if(p.charging&&p.charge>=.58){
    p.charging=false;p.charged=true;claw(p);p.charged=false;p.charge=0;cue(130,870,.15,.26)
  }else if(!p.charging)claw(p)
@@ -94,7 +94,7 @@ function evolve(f){
  emit(cat.x,cat.y-22,24,f.color,1.45);say(f.name.toUpperCase()+'  EVOLVED!')
 }
 function strikeChain(first){
- if(!run.electric||!first||run.time<(run.nextBolt||0))return;
+ if(!run.electric||!first)return;
  let from=first;run.arcs=[];
  for(let step=0;step<2;step++){
   let target=null,dist=92;
@@ -108,7 +108,7 @@ function strikeChain(first){
   impactEnemy(target,Math.sign(target.x-from.x)||cat.dir,1,'VOLT');
   from=target
  }
- if(run.arcs.length){run.nextBolt=run.time+1.7;run.sparkEnd=run.time+.23;cue(1350,94,.11,.17)}
+ if(run.arcs.length){run.sparkEnd=run.time+.23;cue(1350,94,.11,.17)}
 }
 function drawBolts(project){
  if(!(run.time<run.sparkEnd))return;
@@ -144,16 +144,19 @@ function aimDash(e){
  let x=e.clientX-h.x,y=e.clientY-h.y,n=Math.hypot(x,y);
  if(n>14){h.drag=true;h.dir=[x/n,y/n]}else if(n<9)h.dir=null
 }
+function resetDash(p){
+ p.dash=p.kick=p.slide=0;p.dive=null;run.wasFast=false
+}
 function endDash(e,cancel=false){
  const p=cat,h=p.vector;if(h?.id!==e.pointerId)return;
  p.vector=null;
  if(cancel||mode!=='play'||h.drag&&!h.dir)return;
  if(!h.drag)return action('dash');
- if(p.dash>0||p.slide||p.kick||p.dive)return;
+ resetDash(p);
  [p.dx,p.dy]=h.dir;p.dash=dashDelay;p.dodge=false;sound(430,80)
 }
 function dashMark(p){
- const d=p.vector?.dir;if(!d||p.dash>0||p.slide||p.kick||p.dive)return;
+ const d=p.vector?.dir;if(!d)return;
  const range=dashTime*500;
  return {x:clamp(p.x+d[0]*range,Math.max(22,finish-LENGTH-210),finish+100),y:clamp(p.y+d[1]*range*.82,174,280)}
 }

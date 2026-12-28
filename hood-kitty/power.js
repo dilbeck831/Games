@@ -59,7 +59,7 @@ function claw(p,aim=null){
       if(b.type==='car'){
         const edge={x:clamp(p.x,b.x-49,b.x+49),y:b.y};
         if(aim&&edge.x===p.x)edge.x=b.x;
-        if(near(edge))strike(b,Math.sign(b.x-p.x)||p.dir,big||fin||spin?1.6:1);
+        if(near(edge))strike(b,Math.sign(b.x-p.x)||p.dir,big||fin||spin?1.6:1,true);
         return true
       }
       if(near(b))strike(b,p.dir,big||fin?1.55:1);return true}

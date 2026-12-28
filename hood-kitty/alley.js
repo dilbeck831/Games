@@ -4,6 +4,7 @@ function setPieces(start,number){
  function put(type,x,y,width=17,height=28){pieces.push({kind:6,type,x:start+x,y,width,height,age:0,vx:0,number})}
  put('stop',206,175,55,84);put('stop',1070,175,55,84);
  put(number%2?'milk':'bell',number%2?505:395,number%2?237:211,9,21);
+ put(number%2?'yarn':'ghost',925,number%2?219:254,11,19);
  put('bag',183,220);put('mesh',267,177,24,47);put('roof',359,177,86,47);
  put('balcony',530,177,43,61);put('pipe',620,177,9,56);put('roof',716,177,86,56);
  put('cart',305,249);put('hydrant',441,221);put('can',550,264);
@@ -88,8 +89,8 @@ function scatter(e,p,dt,d){
  e.x+=dt*e.dir*speed;e.y=ease(e.y,e.lane,3.7,dt);e.step+=dt*(e.elder?8:14+e.seat);e.lean=e.dir;
  if(e.x>finish+70||e.x<finish-LENGTH||d>390)e.gone=true
 }
-function dentCar(o,dir,force){
- if(o.wrecked||run.time<(o.cool||0))return;
+function dentCar(o,dir,force,direct){
+ if(o.wrecked||(!direct&&run.time<(o.cool||0)))return;
  if(!o.damage)streetNoise(o);
  o.cool=run.time+.095;
  const before=o.damage||0;
@@ -107,8 +108,8 @@ function dentCar(o,dir,force){
    say('SCRAP METAL   +1 SHIELD');run.level[2]++
  }else reward(o.x,o.y-o.height-8,glass?'GLASS':o.damage>=7?'CRUSH':'DENT',glass?150:45)
 }
-function strike(o,dir,force){
- if(o.type==='milk'||o.type==='bell')return;
+function strike(o,dir,force,direct=false){
+ if(o.type==='milk'||o.type==='bell'||o.type==='yarn'||o.type==='ghost')return;
  if(o.type==='hydrant'&&o.broken&&!o.past){
    if(o.demolished||o.age<.09)return;
    o.demolished=true;o.spray=1.35;
@@ -116,7 +117,7 @@ function strike(o,dir,force){
    punch(o.x,o.y-8,1.55,dir);streetNoise(o);
    reward(o.x,o.y-18,'DEMOLITION',175);gainFury(5);return
  }
- if(o.type==='car'&&!o.past){dentCar(o,dir,force);return}
+ if(o.type==='car'&&!o.past){dentCar(o,dir,force,direct);return}
  if(o.broken||o.past||o.vx||parkSurface(o)||['mesh','pipe','drain','stop'].includes(o.type))return;
  if(['window','fence','hydrant','cart','can'].includes(o.type))streetNoise(o);
  const colors={bag:'#877ca2',fence:'#c68651',window:'#abffff',hydrant:'#52bcff',car:'#ff9e47',flock:'#c4c0d2'};
@@ -165,9 +166,17 @@ function streetTick(dt,p,b,oldZ,fall){
  for(let o of boxs){
    if(o.kind!==6)continue;
    let dx=abs(o.x-p.x),dy=abs(o.y-p.y);
-   if(o.type==='milk'||o.type==='bell'){
+   if(o.type==='milk'||o.type==='bell'||o.type==='yarn'||o.type==='ghost'){
      if(dx<28&&dy<26&&p.z<32){
-       if(o.type==='milk'){
+       if(o.type==='yarn'){
+         for(const e of foes)if(!e.dead&&!e.rider&&Math.hypot(e.x-p.x,e.y-p.y)<185){
+           e.boundUntil=run.time+3;e.stun=Math.max(e.stun,3);e.windup=0;e.rush=e.lure=null
+         }
+         o.spent=true;emit(o.x,o.y-12,14,'#ff85c9',1);cue(860,230,.15,.23)
+       }else if(o.type==='ghost'){
+         run.ghostUntil=run.time+5;p.inv=Math.max(p.inv,5);
+         o.spent=true;emit(o.x,o.y-12,14,mint,1);cue(490,1590,.19,.19)
+       }else if(o.type==='milk'){
          run.milkGuard=p.hp>=4;
          if(run.milkGuard)run.level[2]++;else p.hp++;
          run.milkUntil=run.time+1.5;
@@ -250,6 +259,8 @@ function flatProp(o,x,y){
    if(o.demolished||o.age<3)stroke('#8ddfff',2,x,y,x,y-32,x+9,y-19);
    return
  }
+ if(o.type==='yarn'){oval(x,y-12,10,10,'#de448a');for(let k=0;k<3;k++)stroke('#ffb3d6',2,x-7,y-10+k*3,x+6,y-18+k*3);return}
+ if(o.type==='ghost'){oval(x,y-9,8,6,mint);for(let k=-1;k<=1;k++)oval(x+7*k,y-19+3*abs(k),3,4,white);return}
  if(o.type==='milk'){r(x-6,y-18,12,18,white);r(x-6,y-13,12,6,'#3986db');r(x-4,y-22,8,4,white);return}
  if(o.type==='bell'){oval(x,y-11,8,9,gold);r(x-10,y-6,20,3,gold);return}
  const h=o.height,W=o.width;

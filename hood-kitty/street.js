@@ -482,7 +482,16 @@ function makeStreet(){
    const h=o.height,W=o.width,u=o.age,near=abs(cat.x-o.x)<68&&abs(cat.y-o.y)<23;
    const red=0xbc302c,blue=0x83edff,metal=0x99a3ac,wood=0xaa663a;
    function eyes(x,y,z){for(let s of [-1,1])dot(x+s*3,y,z,1.8,.83,.9,0xff613a,'light')}
-   if(o.type==='milk'){
+   if(o.type==='yarn'){
+     const v=13+sin(t*4)*2;
+     dot(0,v,0,10,10,10,0xe43989,'cloth');
+     for(let j=-1;j<=1;j++)beam(-7,v+4*j-4,7,7,v+4*j+4,7,1.2,0xffabda,'light');
+     beam(4,v-7,2,17,2,5,1,0xff85c9,'cloth')
+   }else if(o.type==='ghost'){
+     const v=12+sin(t*5)*3;
+     dot(0,v,0,8,6,4,0x69ffdf,'light');
+     for(let k=-1;k<=1;k++)dot(k*7,v+11-abs(k)*3,0,3,4,3,0xc7fff2,'light')
+   }else if(o.type==='milk'){
      const v=13+sin(t*3)*1.4;
      box(0,v,0,13,19,12,ivory);box(0,v-2,0,13.3,8,12.3,0x2286cf);
      for(let side of [-1,1])box(side*3.3,v+12,0,9,1.5,12,ivory,'solid',0,0,-side*.68);
