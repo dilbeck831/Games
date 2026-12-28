@@ -24,6 +24,7 @@ function claw(p,aim=null){
   run.used=true;run.streak=run.time-run.last<.63?run.streak%3+1:1;run.last=run.time;
   let spin=p.dash>dashDelay-dashTime,fin=run.streak===3||p.charged,air=p.z>4&&!p.floor;
   let big=p.power>0,reach=(big?111:59)*(1+.25*run.level[0])*(spin||fin?1.3:air?1.16:1),depth=big||spin||fin?50:29;
+  reach*=growth();
   p.spin=spin;p.fierce=spin||fin;if((spin||fin)&&rings.length<10)rings.push({x:p.x,y:p.y-15,age:0,big:true,force:1.45});
   if(air)p.v=Math.min(p.v,-180);
   p.attackDelay=(big?giantDelay:normalDelay)*(run.berserk?.76:1);p.swipe=p.attackDelay;p.swing=.24;p.heavy=big;
@@ -35,6 +36,8 @@ function claw(p,aim=null){
   if(aim)p.dir=Math.sign(aim.x)||p.dir;else if(target)p.dir=Math.sign(target.x-p.x)||p.dir;
   if(air&&target){p.kick=.12;p.launch=p.dir;p.v=-245;p.slam=false}
   p.slashDir=p.dir;
+  if(run.gear>=4)effect('echo',p.x,p.y,p.x+22*p.dir,p.y,'#b79bff',.21,{dir:p.dir,reach,depth,aim});
+
   const energy=(big?1.45:1)*(fin||spin?1.2:1)+juice.speed/970;
   hiss(energy,p.x+20*p.dir);
   for(let e of hits){
@@ -76,7 +79,7 @@ function tickPower(dt){
     p.power=duration;p.swipe=0;timeout=0;emit(p.x,p.y-18,24,lime,1.8);
     sound(126,920);return false
   });
-  p.size+=((p.power>0?2.12:1)-p.size)*Math.min(1,dt*13);
+  p.size+=((p.power>0?2.12*growth():growth())-p.size)*Math.min(1,dt*13);
   if(p.power>0&&Math.random()<dt*18)emit(p.x+(Math.random()-.5)*56,p.y-p.z-9,1,lime,.75);
   for(let e of foes)if(e.dead)ragStep(e,dt);
   if(bits.length>90)bits.splice(0,bits.length-90);

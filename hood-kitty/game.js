@@ -103,6 +103,7 @@ function districtObjects(district,stage){
    foes.push(critter('dog',start+530,220,90));
    for(let j=0;j<3;j++)foes.push(critter('rat',start+805+j*24,179+j*46,91+j))
  }
+ populateEvent(district,start,foods,foes);
  for(let i=0;i<6;i++)boxs.push({kind:3,x:start+239+i*172,y:[264,194,240,175,253,208][(i+offset)%6],id:i});
  // Stable for the preview and the active street. One pickup in blocks 2–4 of each four-block group.
  const slot=2+Math.floor(3*rnd(run.seed+Math.floor((district-1)/4)));
@@ -117,7 +118,7 @@ function districtObjects(district,stage){
  }
  return {foods,foes,boxs,boosts}
 }
-function populate(){run.hunt=null;run.warning=false;run.stagger=run.flashHit=0;run.effects=[];run.beast=null;run.buried=false;run.mark=null;run.shells=[];run.blades=[];run.pulses=[];run.trails=[];run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
+function populate(){run.event=neighborhood(district);run.scrap=[];run.flight=null;run.grounded=0;run.altitude=78;run.birdY=cat.y;run.hunt=null;run.warning=false;run.stagger=run.flashHit=0;run.effects=[];run.beast=null;run.buried=false;run.mark=null;run.shells=[];run.blades=[];run.pulses=[];run.trails=[];run.trail=null;run.arcs=[];cat.focus=null;run.quiet=false;run.sighting=null;run.dread=0;run.lastPhase=-1;
  blocks.clear();finish=(district-originBlock)*LENGTH-72;meals=0;
  ({foods,foes,boxs,boosts}=districtObjects(district,stage));
  ahead=Object.values(districtObjects(district+1,stage%3+1)).flat().map(o=>({...o,past:true}));
@@ -210,12 +211,16 @@ run.fury=Math.max(0,run.fury-dt);run.window=Math.max(0,run.window-dt);if(!run.wi
 inlineTick(dt);if(!cat.z)run.air=0;inputBuffer(dt);let p=cat,[a,b]=axes();p.inv-=dt;p.swipe-=dt;p.dash-=dt;p.slide=Math.max(0,(p.slide||0)-dt);p.kick=Math.max(0,(p.kick||0)-dt);
 let oldZ=p.z,wasAir=p.z>0,fall=-p.v;p.z=Math.max(0,p.z+p.v*dt);p.v=p.z?p.v-780*dt:0;
 let fast=p.dash>dashDelay-dashTime;motion(dt,p,a,b,fast,wasAir&&!p.z,fall);streetTick(dt,p,b,oldZ,fall);
-foods=foods.filter(o=>{if((run.bell>0||run.level[4])&&Math.hypot(p.x-o.x,p.y-o.y)<(run.bell>0?175:60)+20*run.level[4]){o.x+=(p.x-o.x)*dt*9;o.y+=(p.y-o.y)*dt*9}if(abs(p.x-o.x)<23&&abs(p.y-o.y)<17){emit(o.x,o.y-15,16,mint);reward(o.x,o.y-28,p.z>15?'AIR':'',(p.z>15?150:100)*(1+.5*run.level[3]),mint);run.fish++;meals++;return false}return true});
+foods=foods.filter(o=>{if((run.bell>0||run.level[4])&&Math.hypot(p.x-o.x,p.y-o.y)<(run.bell>0?175:60)+20*run.level[4]){o.x+=(p.x-o.x)*dt*9;o.y+=(p.y-o.y)*dt*9}if(abs(p.x-o.x)<23&&abs(p.y-o.y)<17){emit(o.x,o.y-15,16,mint);reward(o.x,o.y-28,p.z>15?'AIR':'',(p.z>15?150:100)*(1+.5*run.level[3]),mint);run.fish++;meals++;if(run.gear>=5)run.fullness=Math.min(15,(run.fullness||0)+1);return false}return true});
 arsenalTick(p,fast,wasAir&&!p.z);wildTick(dt);tickPower(dt);for(let e of foes){if(e.dead)continue;e.stun-=dt;let dx=p.x-e.x,dy=p.y-e.y,m=Math.hypot(dx,dy);if(run.tank&&fast&&m<31&&!e.untargetable){impactEnemy(e,p.dir,1.6,'RAM!');continue}if(e.rider){
  if(e.stun<=0)scatter(e,p,dt,m);
  continue
 }
-if(e.stun>0||reactToStreet(e,p,dt,dx,dy,m)||m>210){
+if(e.patrol&&m>190&&!e.lure&&e.stun<=0){
+  const dest=e.patrol+sin(run.time*2+e.id)*42;
+  e.dir=Math.sign(dest-e.x)||1;e.x=ease(e.x,dest,7,dt);e.step+=dt*12;continue
+ }
+ if(e.stun>0||reactToStreet(e,p,dt,dx,dy,m)||m>210){
  if(e.rush){e.rush=null;e.windup=0}continue
 }
 if(tactics(e,p,dt,dx,dy,m))continue;
@@ -254,7 +259,11 @@ else{sceneCamera();world();lighting();drawInstinct((x,y)=>[x-cam,y]);visible.for
 g.restore()}
 if(run.hunt!=null){
  r(0,0,w,h,run.warning?'#17154342':'#100c3940');
- if(!street)r(run.hunt-cam-9,topY+66,18,150,'#100c21');
+ if(!street&&run.beast==='crow'){
+    const x=run.hunt-cam,y=run.birdY-run.altitude-22;oval(x,y,20,13,ink);
+    for(const s of [-1,1])shape('#584285',x,y,x+50*s,y-25*sin(t*8),x+27*s,y+13);
+    oval(x+9,y-3,3,3,gold)
+   }else if(!street)r(run.hunt-cam-9,topY+66,18,150,'#100c21');
  if(run.warning)label(run.spirit,w/2,80,10,white);
  else{
    r(w/2-54,69,108,16,ink);

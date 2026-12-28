@@ -23,7 +23,8 @@ function finishClaw(id,cancel=false){
  if(cancel)delete queue.swipe;
  cancelCharge()
 }
-function slashSize(p){return (p.power?111:59)*(1+.25*run.level[0])*1.3}
+function growth(){return 1+.02*(run.fullness||0)}
+function slashSize(p){return growth()*(p.power?111:59)*(1+.25*run.level[0])*1.3}
 function directedHit(p,o,aim){
  const x=(o.x-p.x)/slashSize(p),y=(o.y-p.y)/50;
  return x*x+y*y<=1&&(x*aim.x+y*aim.y)>=.64*Math.hypot(x,y)
@@ -196,24 +197,34 @@ function knockout(){
 }
 function survive(){
  if(cat.hp>0)return;
+ if(run.gear>=6&&!run.haloSpent){
+  run.haloSpent=true;cat.hp=4;cat.inv=5;run.hurt=true;run.level[2]+=2;
+  say('BROKEN HALO   +2 SHIELDS');emit(cat.x,cat.y-24,22,gold,1.45);cue(360,1590,.2,.38);return
+ }
  if(!rampage)return stop('lost');
  cat.hp=4;cat.inv=4;juice.red=.22;run.hurt=true;
  say('NINE LIVES   /   BACK IN ACTION');emit(cat.x,cat.y-25,22,mint,1.4);cue(240,1200,.15,.42)
 }
 function hitSpirit(p,aim,reach,power){
  if(run.hunt==null||run.warning||run.buried)return;
+ if(run.beast==='crow'&&p===cat){
+  if(run.altitude>cat.z+35)return;
+  if(cat.floor||cat.z>32)power+=2
+ }
  const dx=run.hunt-p.x;
  if(abs(dx)>reach||(aim&&Math.sign(dx)*aim.x<.64))return;
  const x=run.hunt;
  p.dir=p.slashDir=Math.sign(dx)||p.dir;
- run.spiritHP=Math.max(0,run.spiritHP-power);run.flashHit=.16;
+ const oldHP=run.spiritHP;
+ run.spiritHP=Math.max(0,run.spiritHP-power);
+ if(run.beast==='golem')shedParts(oldHP);run.flashHit=.16;
  punch(x,p.y-48,1+power*.24,p.dir);emit(x,p.y-48,14,'#95faff',1.3);
  if(run.spiritHP){
    run.hunt-=12;run.stagger=.17;
    return
  }
  if(run.beast==='king')swarm(x,cat.y,3);
- run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;run.dread=0;
+ run.flight=null;run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;run.dread=0;
  cat.hp=4;run.level[2]+=2;knockout();
  reward(x,p.y-64,'BANISHED',1500,mint);say(run.spirit+' DOWN   +2 SHIELDS');cue(188,1340,.18,.55)
 }

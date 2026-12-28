@@ -8,11 +8,11 @@
  }
  function updateMenu(){
   const item=document.querySelector('[data-install]');
-  if(item)item.textContent='V21 · '+message
+  if(item)item.textContent='V22 · '+message
  }
  new MutationObserver(updateMenuIfNeeded).observe(document.querySelector('#modal'),{childList:true,subtree:true});
  function updateMenuIfNeeded(){
-  if(document.querySelector('[data-install]')?.textContent==='Hood Kitty V21')updateMenu()
+  if(document.querySelector('[data-install]')?.textContent==='Hood Kitty V22')updateMenu()
  }
  async function prepare(){
   if(!('serviceWorker' in navigator))return status('Offline mode unavailable');

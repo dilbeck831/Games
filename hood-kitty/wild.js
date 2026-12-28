@@ -13,7 +13,7 @@ function fieldGuide(){
  return '<br>Hold the colored attack or M. Tap Swap or Q to change it. Bazooka and Blink keep their own buttons.<br>'+forms.map(f=>{
  const m=moves[f.flag];
  return '<b style="color:'+f.color+'">'+(run[f.flag]?'★ ':'')+f.name+' · '+m[1]+'</b><br>'+f.pair.map(i=>perks[i][0]).join(' + ')+'<br>'+m[2]
- }).join('<br>')+'<br>Jump or leave the orange rings. The Rat King resurfaces in the marked spot. The Golem slams twice at half health.<br>'
+ }).join('<br>')+'<br>Jump or leave the orange rings. The Rat King resurfaces in the marked spot. The Golem slams twice at half health. Mother Crow sweeps the orange lane twice at half health. Jump, climb, or sidestep, then strike when she lands.<br>'
 }
 function switchMove(){
  if(mode!=='play'||!run.moves.length)return;
@@ -97,6 +97,7 @@ function specialCast(){
  }else effect('spit',p.x,p.y,X,Y,color,.23)
 }
 function wildTick(dt){
+ while(run.scrap.length&&run.time-run.scrap[0].born>.88)run.scrap.shift();
  if(run.heldMove&&run.time>=run.heldMove.next){specialCast();run.heldMove.next=run.time+.31}
  for(const e of foes){
   if(e.dead)continue;
@@ -127,6 +128,15 @@ function wildTick(dt){
    }
   }
   if(!done)continue;
+  if(q.type==='echo'){
+   let n=0;
+   for(const e of foes){
+    if(e.dead||e.untargetable)continue;
+    if(q.aim?directedHit(q,e,q.aim):abs(e.x-q.x)<q.reach&&abs(e.y-q.y)<q.depth)
+     impactEnemy(e,Math.sign(e.x-q.x)||q.dir,1.1,'ECHO',n++>0)
+   }
+   bossAt(q.x,q.reach,1)
+  }
   if(q.type==='sun'){wave(q.X,q.Y,78,q.color,1.45);bossAt(q.X,78,3)}
   if(q.type==='spit'){
    q.type='fog';q.born=run.time;q.duration=2.1;bossAt(q.X,65,2);continue
@@ -164,6 +174,7 @@ function bossTick(dt){
  run.nextSmash=now+(half?1.75:2.6);run.stagger=.6
 }
 function wildDraw(project){
+ drawFlight(project);
  const m=run.mark;
  if(m&&run.hunt!=null){
   const [x,y]=project(m.x,m.y),[X]=project(m.x+(run.beast==='king'?52:73),m.y),r=abs(X-x);
@@ -174,8 +185,9 @@ function wildDraw(project){
  }
  for(const q of run.effects){
   const [x,y]=project(q.x,q.y),[X,Y]=project(q.X,q.Y),u=clamp((run.time-q.born)/q.duration,0,1),c=q.color;
-  if(q.type==='pack'){
-   g.save();g.translate(x,y-10-abs(sin(t*14))*6);g.scale(q.dir*(q.rat?.72:1),q.rat?.72:1);
+  if(q.type==='pack'||q.type==='echo'){
+   g.save();if(q.type==='echo'){g.globalAlpha=.8;g.translate(q.dir*22*u,-10)}
+   g.translate(x,y-10-abs(sin(t*14))*6);g.scale(q.dir*(q.rat?.72:1),q.rat?.72:1);
    halo(0,0,29,20,'#54ff8788');oval(0,0,13,6,c);oval(11,-5,7,7,c);
    if(q.rat)oval(8,-10,4,4,white);else shape(c,5,-6,6,-17,14,-8,18,-15,18,-4);
    stroke(c,2,-9,1,-19,-4,-25,-10+sin(t*18)*5);oval(14,-6,1.5,2,ink);g.restore()
@@ -200,4 +212,77 @@ function flatCritter(o,x,y){
  const c=dog?'#ab6035':'#81738e';
  oval(0,-9,14,8,c);oval(12,-14,8,7,c);oval(10,-21,4,4,dog?ink:'#fca5a5');oval(16,-15,2,2,red);
  stroke(c,2,-10,-8,-25,-12+sin(t*10)*4);g.restore()
+}
+
+// Three non-boss streets per ten blocks. Preview and active street share a rotation.
+function neighborhood(n){
+ const slot=[2,9,1].indexOf(n%10);
+ if(n===1||slot<0)return '';
+ const round=Math.floor((n-2)/10);
+ const shift=Math.floor(rnd(run.seed+round*101)*3);
+ return ['Dog Day','Infestation','Feeding Frenzy'][(slot+shift)%3]
+}
+function populateEvent(n,start,foods,foes){
+ const name=neighborhood(n);
+ if(name==='Dog Day'){
+  for(let i=0;i<5;i++){
+   const dog=critter('dog',start+285+i*192,i%2?268:184,120+i*3);
+   dog.patrol=dog.x;foes.push(dog)
+  }
+ }else if(name==='Infestation'){
+  for(let i=0;i<12;i++)foes.push(critter('rat',start+244+72*i,182+i%3*44,130+i))
+ }else if(name==='Feeding Frenzy'){
+  for(const f of foods.slice())for(const side of [-1,1])
+   foods.push({...f,x:f.x+side*32,y:clamp(f.y+side*24,174,280)});
+  // Triple the base attackers in Classic as well as Rampage.
+  if(!rampage)for(const e of foes.slice())if(!e.species)
+   for(let i=1;i<=2;i++)foes.push({...e,id:foes.length,armor:false,x:e.x+35*i,y:i===1?220:454-e.y})
+ }
+}
+function crowTick(dt){
+ const now=run.time,half=run.spiritHP<=run.maxHP/2;
+ if(!run.flight){
+  run.hunt=ease(run.hunt,cat.x-85,6,dt);
+  run.birdY=ease(run.birdY,cat.y,6,dt);
+  run.altitude=ease(run.altitude,now<run.grounded?9:78,14,dt);
+  if(now<run.nextSmash)return;
+  run.flight={x:cat.x,y:cat.y,start:now,dir:1,second:half};
+  cue(1250,250,.28,.24)
+ }
+ const f=run.flight,age=now-f.start;
+ const u=clamp((age-.64)/.54,0,1);
+ run.hunt=f.x+f.dir*(u*300-150);
+ run.birdY=f.y;
+ run.altitude=10+80*(1-sin(u*Math.PI));
+ if(!f.hit&&u>.25&&u<.75&&abs(cat.x-run.hunt)<36&&abs(cat.y-f.y)<23&&cat.z<34&&cat.dash<=0&&!cat.power&&!run.fury&&cat.inv<=0){
+  f.hit=true;cat.inv=1.4;juice.red=.55;thump(1.45,cat.x);
+  if(run.level[2])run.level[2]--;else{run.hurt=true;cat.hp--;survive()}
+ }
+ if(u<1)return;
+ if(f.second){
+  run.flight={x:cat.x,y:cat.y,start:now,dir:-1,second:false};
+  cue(1490,360,.21,.25);return
+ }
+ run.flight=null;run.grounded=now+1.25;run.nextSmash=now+2.2;
+ run.hunt=cat.x-38;run.altitude=9;run.birdY=cat.y;
+ burstAt(run.hunt,cat.y-18,'#a496ff',10,cat.y,.65)
+}
+function drawFlight(project){
+ const f=run.flight;
+ if(!f||run.hunt==null)return;
+ const a=project(f.x-f.dir*150,f.y),b=project(f.x+f.dir*150,f.y);
+ const u=clamp((run.time-f.start)/.64,0,1);
+ stroke('#ff833840',23,...a,...b);
+ stroke('#ffbf65',2,...a,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);
+ for(let i=1;i<5;i++){
+  const [x,y]=project(f.x+f.dir*(60*i-150),f.y);
+  stroke('#ffe9a4',2,x-4*f.dir,y-4,x+2*f.dir,y,x-4*f.dir,y+4)
+ }
+}
+function shedParts(oldHP){
+ for(const [i,limit] of [11,8,4].entries()){
+  if(oldHP<=limit||run.spiritHP>limit)continue;
+  for(const side of [-1,1])run.scrap.push({i,side,x:run.hunt,y:cat.y,born:run.time});
+  burstAt(run.hunt,cat.y-64,'#ffab57',10,cat.y,1.35)
+ }
 }

@@ -2,12 +2,15 @@
 const relics=[
  [6,'Thunder Paws','Land a jump to shock nearby enemies'],
  [14,'Tail of the Eclipse','Dash leaves a burning trail'],
- [24,'Freddy’s Claws','Claw fires a piercing blade']
+ [24,'Freddy’s Claws','Claw fires a piercing blade'],
+ [35,'Collar of Echoes','A ghost repeats each claw strike'],
+ [48,'Bottomless Stomach','Each fish adds 2% size and reach, up to 30%'],
+ [65,'Broken Halo','Revive once with two shields, even in Classic']
 ];
 function loadout(){
  const names=forms.filter(f=>run[f.flag]).map(f=>f.name);
- return '<br><b>'+(names.join(' • ')||'Street Cat')+'</b><br>'+relics.map(([n,name,desc],i)=>
- (run.gear>i?'★ ':n+' KOs · ')+name+' — '+desc).join('<br>')+'<br>Legendary gear stacks until you go home.<br>'
+ return '<br><b>'+(run.event?run.event+' · ':'')+(names.join(' • ')||'Street Cat')+'</b><br>'+relics.map(([n,name,desc],i)=>
+ (i===5&&run.haloSpent?'Spent · ':run.gear>i?'★ ':n+' KOs · ')+name+' — '+desc).join('<br>')+'<br>Legendary gear stacks until you go home.<br>'
 }
 function equipLegend(){
  const item=relics[run.gear];if(!item||run.kills<item[0])return;
