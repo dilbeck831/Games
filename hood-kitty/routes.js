@@ -38,7 +38,7 @@ function workshop(){
   return '<span class="recipe"><span><b>'+name+' · '+rank+'/3</b><small>'+desc+'</small></span>'+
    '<button id="craft'+i+'" '+(rank===3||cost>b.scrap?'disabled':'')+'>'+(rank===3?'Max':(rank?'Upgrade':'Craft')+' · '+cost)+'</button>'+
    '<button id="wear'+i+'" '+(!rank?'disabled':'')+'>'+(b.worn===i?'Unequip':'Equip')+'</button></span>'
- }).join('')+'Earn 3 scrap per detour, 1 per wreck and 2 per boss defeat.','BACK',back);
+ }).join('')+'Earn 3 scrap per detour, 1 per wreck and 2 per boss. Duplicate relics add 2 scrap.','BACK',back);
  for(let i=0;i<recipes.length;i++){
   $('#craft'+i).onclick=()=>benchAction(i,true);
   $('#wear'+i).onclick=()=>benchAction(i,false)
@@ -54,7 +54,8 @@ function bindBench(){
 const detours=[null,
  ['Sewer Kingdom',10,14,'rats'],['Fish Market',8,10,'fish'],
  ['Abandoned Pet Store',8,12,'mutants'],['Butcher’s Basement',5,11,'blades'],
- ['Haunted Apartment',5,11,'keys']];
+ ['Haunted Apartment',5,11,'keys'],
+ ['Underground Laboratory',4,9,'dodges'],['Catacombs',9,13,'undead']];
 function routeName(){
  if(run.visited===district)return '';
  return detours[district%10]?.[0]||''
@@ -81,7 +82,7 @@ function useHatch(){
  if(!nearHatch()||run.options||run.joy>0)return;
  const id=district%10,market=id===2,boss={};
  // Suspend the street encounter, including its attack clock.
- for(const k of ['hunt','warning','beast','ghost','mark','buried','dread','sighting','nextSmash']){
+ for(const k of ['hunt','warning','beast','ghost','mark','buried','dread','sighting','nextSmash','flight','grounded']){
   boss[k]=run[k];run[k]=null
  }
  run.dread=0;
@@ -91,7 +92,16 @@ function useHatch(){
  timeout=0;const x=run.room.start;
  cat.x=x+175;cat.y=220;cam=Math.max(0,cat.x-w*.38);
  foods=[];foes=[];boxs=[];boosts=[];behind=[];ahead=[];
- if(id===3){
+ if(id===6){
+  run.room.nextPulse=run.time+.28;
+  say('DODGE 4 BLASTS · MOVE OR JUMP')
+ }else if(id===7){
+  for(let i=0;i<14;i++){
+   const e=critter(i%4?'rat':'dog',x+284+Math.floor(i/3)*160+19*(i%3),183+38*(i%3),410+i);
+   e.undead=true;foes.push(e)
+  }
+  say('DEFEAT 9 UNDEAD')
+ }else if(id===3){
   for(let i=0;i<12;i++){
    const e=critter(i%3?'rat':'dog',x+282+Math.floor(i/3)*185+24*(i%3),182+39*(i%3),300+i);
    e.mutant=true;foes.push(e)
@@ -118,9 +128,12 @@ function leaveRoom(win){
  cat.x=s.x;cat.y=s.y;run.room=null;cleanPortal();
  Object.assign(run,room.boss);
  const elapsed=run.time-room.born;
+ if(run.flight)run.flight.start+=elapsed;
+ if(run.grounded>room.born)run.grounded+=elapsed;
  if(run.mark)run.mark.at+=elapsed;
  if(run.nextSmash!=null)run.nextSmash+=elapsed;
  if(win){
+  const duplicate=!!run[[null,null,null,'scout','cleaver','veil','plasma','boneCharm'][room.id]];
   let msg;
   if(room.id===3){
    run.scout=true;run.scoutAt=run.time;msg='RARE · GHOST KITTEN'
@@ -128,11 +141,16 @@ function leaveRoom(win){
    run.cleaver=true;msg='BUTCHER CLAWS +35%'
   }else if(room.id===5){
    run.veil=true;msg='SHADOW VEIL · DASH GUARD'
+  }else if(room.id===6){
+   run.plasma=true;msg='PLASMA DASH'
+  }else if(room.id===7){
+   if(!run.boneCharm)run.boneCount=0;
+   run.boneCharm=true;msg='BONE CHARM'
   }else if(room.market){nest.food+=6}
   else if(!run.plague)evolve(forms.find(f=>f.flag==='plague'));
   else run.level[2]+=2;
-  scrapAward(3);reward(cat.x,cat.y-40,'DETOUR',750,mint);
-  say(msg?'+3 SCRAP · '+msg:room.market?'+3 SCRAP · 6 FISH HOME':room.hadPlague?'+3 SCRAP · 2 SHIELDS':'+3 SCRAP · FARTS');
+  scrapAward(duplicate?5:3);reward(cat.x,cat.y-40,'DETOUR',750,mint);
+  say(duplicate?'+5 SCRAP · DUPLICATE SALVAGED':msg?'+3 SCRAP · '+msg:room.market?'+3 SCRAP · 6 FISH HOME':room.hadPlague?'+3 SCRAP · 2 SHIELDS':'+3 SCRAP · FARTS');
   cue(330,1460,.21,.24)
  }else say('BACK ON THE STREET');
  routeUI()
@@ -140,15 +158,16 @@ function leaveRoom(win){
 function routeTick(){
  const room=run.room;if(!room)return;
  cat.x=clamp(cat.x,room.start+110,room.start+1150);
- if(room.loot)lootTick(room);
+ if(room.id===6)labTick(room);
+ else if(room.loot)lootTick(room);
  else if(!room.market)room.count=foes.reduce((n,e)=>n+Number(!!e.dead),0);
  if(room.count>=room.goal||run.time>=room.until)leaveRoom(room.count>=room.goal)
 }
 function flatRoom(){
  const market=run.room.market,id=run.room.id;
  if(id>=3){
-  r(0,-topY,w,h,['#123e43','#502432','#302550'][id-3]);
-  r(0,155,w,170,['#426165','#815049','#54416b'][id-3]);
+  r(0,-topY,w,h,['#123e43','#502432','#302550','#0b344d','#21192a'][id-3]);
+  r(0,155,w,170,['#426165','#815049','#54416b','#246775','#54434a'][id-3]);
   for(let x=-cam%120;x<w;x+=120){
    r(x+6,42,102,100,ink);
    for(let j=0;j<4;j++)r(x+14+j*24,52,16,77,id===3?mint:id===4?'#bd6461':'#9984d8')
@@ -199,6 +218,15 @@ function lootTick(room){
 }
 function drawDetour(project){
  const room=run.room;
+ if(room?.pulse){
+  const q=room.pulse,[x,y]=project(q.x,q.y),rx=abs(project(q.x+55,q.y)[0]-x),ry=abs(project(q.x,q.y+38)[1]-y);
+  const u=clamp((q.at-run.time)/.85,0,1);
+  oval(x,y,rx,ry,'#ff355552');
+  for(const k of [1,u]){
+   g.beginPath();g.ellipse(x,y,rx*k,ry*k,0,0,Math.PI*2);
+   g.lineWidth=2;g.strokeStyle=k===1?'#ff5972':'#fff9bc';g.stroke()
+  }
+ }
  if(!room?.loot)return;
  const ghost=room.id===5;
  for(const q of room.hazards){
@@ -227,4 +255,17 @@ function drawDetour(project){
    r(x-7,y-9,14,12,'#ffd762');r(x-7,y+1,14,3,white);r(x-7,y+4,4,7,'#f47f43');r(x+3,y-7,2,2,ink)
   }
  }
+}
+function labTick(room){
+ if(!room.pulse&&run.time>=room.nextPulse){
+  room.pulse={x:cat.x,y:cat.y,at:run.time+.85};
+  cue(420,980,.13,.16)
+ }
+ const q=room.pulse;if(!q||run.time<q.at)return;
+ const safe=cat.z>=23||cat.dash>0||Math.hypot((cat.x-q.x)/55,(cat.y-q.y)/38)>1;
+ if(safe)room.count++;
+ run.pulses.push({x:q.x,y:q.y,radius:55,color:safe?mint:'#ff4060',born:run.time});
+ emit(q.x,q.y,12,safe?mint:red);
+ cue(safe?540:160,safe?1100:60,.12,.21);
+ room.pulse=null;room.nextPulse=run.time+.5
 }

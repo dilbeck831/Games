@@ -152,6 +152,7 @@ function aimDash(e){
  if(n>14){h.drag=true;h.dir=[x/n,y/n]}else if(n<9)h.dir=null
 }
 function resetDash(p){
+ if(run.plasma)wave(p.x,p.y,68,'#53fff1',1.1);
  p.dash=p.kick=p.slide=0;p.dive=null;run.wasFast=false
 }
 function endDash(e,cancel=false){
@@ -186,6 +187,10 @@ function gainFury(amount){
 
 }
 function knockout(){
+ if(run.boneCharm&&++run.boneCount>=3){
+  run.boneCount=0;
+  for(const dir of [-1,1])effect('pack',cat.x+dir*24,cat.y,cat.x+dir*100,cat.y,'#e1b8ff',1.45,{dir,rat:true})
+ }
  run.kills++;equipLegend();collectReward(0,1,1);
  if(!rampage)return;
  run.kos++;run.window=12;

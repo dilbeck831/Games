@@ -196,7 +196,7 @@ function wildDraw(project){
 function flatCritter(o,x,y){
  const dog=o.species==='dog';
  g.save();g.translate(x,y);g.scale(o.dir*(dog?1.6:1),dog?1.6:1);
- const c=dog?'#ab6035':'#81738e';
+ const c=o.undead?'#ebe3cc':dog?'#ab6035':'#81738e';
  oval(0,-9,14,8,c);oval(12,-14,8,7,c);oval(10,-21,4,4,dog?ink:'#fca5a5');oval(16,-15,2,2,red);
  stroke(c,2,-10,-8,-25,-12+sin(t*10)*4);g.restore()
 }
