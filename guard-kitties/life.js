@@ -13,7 +13,7 @@ function feeling(){
 }
 window.refreshMood=()=>{
  const m=feeling();moodBtn.textContent=m[0]+' · ♥ '+life.bond
- hero.style.animationDuration=m[0].includes('Sleepy')?'5s':life.joy>80?'1.6s':'3s'
+ hero.style.setProperty("--breath",m[0].includes('Sleepy')?'5s':life.joy>80?'1.6s':'3s')
 }
 window.bondWith=k=>{
  if(k==='sleep'&&daily().sleep)return
@@ -32,7 +32,7 @@ window.reactTo=k=>{
  if(kitty){if(k!=='pet')speak(k==='food'?'Yum!':'Fresh water!');return}
  if(k==='pet'){
  speak(feeling()[1]);beep(290)
- hero.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'5deg'},{rotate:'0deg'}],{duration:650})
+ motion(hero,["rotate(-4deg)","rotate(3deg)"],480)
  }else{pop(k==='food'?'😋':'💙');speak((k==='food'?'Delicious! 🍗 ':'Thank you! 💧 ')+cat[k]+'%')}
 }
 moodBtn.onclick=()=>{
@@ -70,13 +70,12 @@ function drawRoom(){
  })
 }
 function enterRoom(){
- kitty=false;home();mode='room';world.classList.add('room');drawRoom()
+ kitty=false;home();turn=0;mode='room';world.classList.add('room');drawRoom()
  buttons(['☀️','Dojo',()=>home()],['🛍️','Decorate',decorate],['💕','Cuddle',cuddle],['🎾','Play',playBall])
  speak(Object.values(life.things).some(t=>t.show)?'Drag furniture or tap it!':'Spend stars to decorate my room!')
 }
 roomBtn.onclick=enterRoom
 function cuddle(){track('pet');update();reactTo('pet');pop('💕')}
-pet.addEventListener('click',()=>{if(mode==='room')cuddle()})
 function playBall(){
  bondWith('click');cat.energy=Math.max(0,cat.energy-2);update();beep(700);pop('🎾',37,56)
  move(hero,'translateX(-14%) rotate(-9deg)');speak('Got it! Toss it again!')

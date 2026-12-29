@@ -100,11 +100,11 @@ function render(a){
  if(aura)for(let [x,y,n] of [[45,132,44],[80,188,20],[453,96,32],[468,209,44],[54,451,32],[414,456,28]])label([...icons[11]][aura],x,y,n)
  g.restore();return c.toDataURL('image/webp',.93)
 }
-function equip(){
+function equip(){window.outfitReaction?.()
  sprite=render(data.look)
  face.style.backgroundImage='url('+sprite+')'
  catcher.src=sprite
- if(!kitty)hero.src=sprite
+ if(!kitty)portrait.src=sprite
  paws.style.filter=['grayscale(1)','grayscale(1) brightness(1.4)','','sepia(.4)','hue-rotate(240deg)','hue-rotate(290deg)','hue-rotate(120deg)','hue-rotate(180deg)','grayscale(1) brightness(.55)'][data.look[0]]
 }
 function show(){
@@ -128,7 +128,7 @@ data.wishes??=[]
 function journal(plans=false){
  home()
  let tasks=daily(),num=Object.keys(tasks).length
- modal('<h2>Kitty journal</h2><button onclick="journal()" class="'+(!plans?'gold':'')+'">Today '+num+'/8</button><button onclick="journal(true)" class="'+(plans?'gold':'')+'">Future ideas</button>'+(plans?'<p>Pick the features you’d like to add next. Your choices stay saved here.</p>'+future.map((t,i)=>i===8?"<label>✅ Bedroom decorating · V3</label>":'<label><input type=checkbox onchange="wish('+i+',this.checked)" '+(data.wishes.includes(i)?'checked':'')+'>'+t+'</label>').join(''):'<p>Tasks check off as you play and reset at midnight.</p>'+Object.entries(routines).map(([k,t])=>'<label><input type=checkbox disabled '+(tasks[k]?'checked':'')+'>'+t+'</label>').join('')))
+ modal('<h2>Kitty journal</h2><button onclick="roadmap()">V7 checklist</button><button onclick="journal()" class="'+(!plans?'gold':'')+'">Today '+num+'/8</button><button onclick="journal(true)" class="'+(plans?'gold':'')+'">Future ideas</button>'+(plans?'<p>Pick the features you’d like to add next. Your choices stay saved here.</p>'+future.map((t,i)=>i===8?"<label>✅ Bedroom decorating · V3</label>":'<label><input type=checkbox onchange="wish('+i+',this.checked)" '+(data.wishes.includes(i)?'checked':'')+'>'+t+'</label>').join(''):'<p>Tasks check off as you play and reset at midnight.</p>'+Object.entries(routines).map(([k,t])=>'<label><input type=checkbox disabled '+(tasks[k]?'checked':'')+'>'+t+'</label>').join('')))
  panel.scrollTop=0
 }
 function wish(i,v){data.wishes=data.wishes.filter(n=>n!==i);if(v)data.wishes.push(i);update()}

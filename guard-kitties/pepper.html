@@ -1,0 +1,13 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>Pepper • 3D Preview</title>
+<style>
+body{height:100dvh;margin:0;background:radial-gradient(ellipse at 48% 40%,#fff6d8,#edc5ab 65%,#c78371);color:#502e30;font:800 clamp(14px,2.3vh,21px) ui-rounded,system-ui;text-align:center;overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;touch-action:none;cursor:grab}
+button,a{font:inherit;text-decoration:none;color:inherit;border:2px solid #5f3430;border-radius:2em;padding:.62em 1em;background:#fff6dc;box-shadow:0 4px #673533;cursor:pointer;touch-action:manipulation}
+button:active{translate:0 2px}a{position:fixed;top:4%;left:3%}
+nav,header{position:fixed;left:0;right:0;pointer-events:none}nav{bottom:4%}button{pointer-events:auto}header{top:4%}h1{font:bold italic clamp(22px,5vh,50px) Georgia;margin:0}small{font-size:.67em;letter-spacing:.15em}
+p{display:table;background:#fff6dce8;border-radius:18px;padding:.25em .7em;margin:.6em auto;font-size:.87em}#wave{background:#95f3d7}#zoom{background:#ffda75}
+@media(max-width:600px){header{text-align:right;right:5%}button,a{padding:.6em .76em}}
+button[aria-pressed=true]{background:#55353a;color:white}nav{bottom:3%}button{padding:.55em .8em}@media(max-width:540px){button{font-size:13px;padding:.55em .5em}nav{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}p{width:100%;margin:0 1em 4px}}@media(max-height:500px){nav{font-size:12px}header{top:2%}} </style>
+<canvas></canvas><header><small>GUARD KITTIES · V7</small><h1></h1></header><a href="./">‹ Game</a>
+<nav><p id=hint>Drag to rotate · Touch ears, paws or nose</p><button id=walk>Walk</button> <button id=sit>Sit</button> <button id=nap>Sleep</button> <button id=wave>High five</button> <button id=zoom>Close up</button> <button id=front>Front</button></nav>
+<script src=three.js></script><script src=rig.js></script></html>

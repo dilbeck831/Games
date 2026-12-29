@@ -1,10 +1,10 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Guard Kitties</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Guard Kitties V7</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#85cdda;color:#492b29;font:900 clamp(14px,2.3vh,22px) 'Arial Rounded MT Bold',ui-rounded,'Trebuchet MS',sans-serif;overflow:hidden}
 main{position:relative;height:100dvh;overflow:hidden;background:url(yard.webp) center/cover}
 button,.box{cursor:pointer;color:inherit;font:inherit;border:3px solid #57352c;border-radius:22px;background:linear-gradient(#fffdf0,#ffe7b6);box-shadow:inset 0 -4px #e8b579,0 4px #49251e,0 7px 9px #47211844;padding:.55em .9em;transition:transform .12s}
-button:hover{transform:translateY(-3px);filter:brightness(1.05)}button:active{transform:translateY(3px) scale(.96)}
+button:hover{transform:none;filter:brightness(1.05)}button:active{transform:none}
 header,nav,#info,#stats,#right,.row{display:flex;align-items:center;gap:.6em}
 header{position:absolute;inset:3% 2.5% auto;justify-content:space-between;z-index:4;align-items:flex-start}
 #info{padding:.28em .7em .45em .3em;text-align:left;border-radius:50px}
@@ -22,7 +22,7 @@ nav strong{display:block;font-size:min(5.8vh,6vw);filter:drop-shadow(0 3px 1px #
 .gold,nav button:nth-child(6){background:linear-gradient(#ffea83,#ffb62c);box-shadow:inset 0 -5px #ed8f29,0 4px #49251e}
 #pet{height:min(58vh,78vw);width:min(58vh,78vw);bottom:23%;cursor:pointer;transition:bottom .4s}
 #pet:before{content:'';position:absolute;bottom:2%;left:15%;width:70%;height:11%;background:#42201488;filter:blur(8px);border-radius:50%}
-#hero{position:absolute;width:100%;height:100%;object-fit:contain;transform-origin:bottom;animation:breathe 3s ease-in-out infinite;pointer-events:none}
+#hero{position:absolute;width:100%;height:100%;object-fit:contain;transform-origin:bottom;pointer-events:none}
 @keyframes breathe{50%{transform:scale(1.012,.976) rotate(1deg)}}
 #message{pointer-events:none;bottom:81%;background:#fff9e7;border:2px solid;border-radius:25px;padding:.5em 1em;z-index:3;white-space:nowrap;box-shadow:0 3px #563230;display:none}
 #panel{top:50%;translate:-50% -50%;z-index:7;text-align:center;width:min(94%,450px);padding:1.2em;box-shadow:0 5px #563230,0 0 0 150vmax #27162877;cursor:auto;max-height:94%;overflow:auto}
@@ -53,7 +53,7 @@ h1{top:2%;font-size:9vw}header{top:10%;font-size:min(3.6vw,2.25vh)}nav{width:94%
 <link rel=stylesheet href=style.css>
 <main id=world>
 <h1>Guard <b>Kitties</b></h1>
-<div id=furniture></div><div id=pet><img id=hero src=cat.webp></div>
+<div id=furniture></div><div id=pet><div id=hero><img id=portrait src=cat.webp><canvas id=pose width=640 height=640></canvas></div></div>
 <div id=waterline></div><div id=paws><div></div><div></div></div>
 <div id=prop class=center></div><div id=dark></div>
 <div id=field><img src=cat.webp><span>🍎</span></div>
@@ -61,4 +61,4 @@ h1{top:2%;font-size:9vw}header{top:10%;font-size:min(3.6vw,2.25vh)}nav{width:94%
 <div><div id=right><div class=box id=stars></div><button aria-label="Sound" id=sound>🔊</button></div><button id=switch>🐾 Be the cat</button><div id=extras><button class=gold id=roomBtn>🏠 My room</button><button id=dress>👕 Customize</button><button id=book>📒 Checklist</button></div></div></header><button id=mood></button>
 <div id=message></div><button id=target>🥊</button>
 <nav></nav><section class=box id=panel hidden></section>
-</main><dialog id=studio><div class=preview><img id=model alt="Your kitten"><div><button id=randomize>🎲 Surprise me</button> <button id=resetLook>Reset</button></div></div><article><section><h2>Kitty closet</h2><input id=nickname maxlength=14 aria-label="Kitty name" placeholder="Kitty name"></section><div id=tabs></div><div id=options></div><footer><button id=cancel>Cancel</button><button class=gold id=saveLook>Save look</button></footer></article></dialog><script src=game.js></script><script src=closet.js></script><script src=life.js></script></html>
+<button id="preview6" onclick="location.href='pepper.html'">✦ 3D Preview</button></main><dialog id=studio><div class=preview><img id=model alt="Your kitten"><div><button id=randomize>🎲 Surprise me</button> <button id=resetLook>Reset</button></div></div><article><section><h2>Kitty closet</h2><input id=nickname maxlength=14 aria-label="Kitty name" placeholder="Kitty name"></section><div id=tabs></div><div id=options></div><footer><button id=cancel>Cancel</button><button class=gold id=saveLook>Save look</button></footer></article></dialog><script src=game.js></script><script src=closet.js></script><script src=life.js></script><script src=living.js></script><script src=controls.js></script></html>

@@ -73,3 +73,34 @@ body:has(dialog[open]) main>*:not(.flower),body:has(#panel:not([hidden])) #extra
 .piece{width:30vw}
 }
 @media(max-height:560px){#mood{top:29%}.room #message{bottom:69%}#extras{gap:.5em}#extras button{padding:.45em}}
+#portrait,#pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#pose{display:none}
+#pet{touch-action:none;transform-origin:50% 95%}
+#pet.roam{z-index:2}
+#pet.roam:after{content:attr(data-emote);position:absolute;right:4%;top:4%;font-size:clamp(26px,5vh,56px);filter:drop-shadow(0 2px 2px #46232166)}
+#dish{position:absolute;left:23%;bottom:25%;font-size:7vh;display:none;pointer-events:none}
+#panel h3{font-size:1em}
+@media(max-aspect-ratio:1/1){#dish{bottom:34%;left:6%}}
+html,body,main{overflow:clip;overscroll-behavior:none}
+html,body{position:fixed;inset:0}
+header,header>div,#extras,#right,#stats,#prop,h1,#dish{pointer-events:none}
+header button,#extras button{pointer-events:auto}
+button,button:active,button:hover{transform:none;transition:filter .08s}
+button:active{filter:brightness(.84)}
+#portrait,#pose{animation:breathe var(--breath,3s) ease-in-out infinite;transform-origin:50% 100%}
+#pet{touch-action:none}
+#hero{pointer-events:none}
+#target{z-index:5;min-width:52px;min-height:52px}
+#world.busy #extras,#world.busy #switch{display:none}
+#world.busy:has(#field[style*="block"]) #switch{display:block}
+#world:has(#panel:not([hidden])) header,#world:has(#panel:not([hidden])) nav{visibility:hidden}
+#panel{overscroll-behavior:contain}
+#panel button,nav button,header button{min-height:44px}
+#world.busy nav button{min-width:min(23vw,18vh)}
+#world.busy nav button:last-child:not(.gold){background:linear-gradient(#fffdf0,#ffe7b6);box-shadow:inset 0 -4px #e8b579,0 4px #49251e}
+#world.busy nav .gold{background:#83efd6;box-shadow:0 4px #226b60}
+@media(prefers-reduced-motion:reduce){#portrait,#pose,.flower{animation:none}}
+#preview6{position:absolute;top:28%;left:2.5%;font-size:.87em;background:linear-gradient(#adfff0,#62dec1)}
+main:is(.room,.busy) #preview6,main:has(#panel:not([hidden])) #preview6{display:none}
+@media(max-height:560px){#preview6{top:42%}}
+@media(max-aspect-ratio:1/1){#preview6{top:24%;left:auto;right:3%;font-size:.74em}}
