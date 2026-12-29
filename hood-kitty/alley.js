@@ -103,7 +103,7 @@ function dentCar(o,dir,force,direct){
  swish(force,x,glass?5200:1500);cue(glass?2460:450,glass?630:83,.12,.18,x);
  gainFury(3);
  if(done){
-   o.wrecked=true;run.wrecks=(run.wrecks||0)+1;
+   o.wrecked=true;scrapAward(1);run.wrecks=(run.wrecks||0)+1;
    emit(o.x,o.y-6,24,gold,1.5);reward(o.x,o.y-44,'TOTALLED',1000);
    say('SCRAP METAL   +1 SHIELD');run.level[2]++
  }else reward(o.x,o.y-o.height-8,glass?'GLASS':o.damage>=7?'CRUSH':'DENT',glass?150:45)

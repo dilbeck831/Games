@@ -62,3 +62,13 @@ body{height:100%;height:100dvh}
 #blink{bottom:calc(var(--b) + var(--a)*.16)}
 #special{right:calc(var(--right) + var(--a)*2.48);bottom:calc(var(--b) + var(--a)*1.31);background:#231537f5;font-size:clamp(10px,1.45vh,14px);border-width:3px}
 #swap{left:max(4vw,env(safe-area-inset-left));right:auto;bottom:calc(var(--b) + var(--r) + 9px);border-radius:18px;width:var(--r);height:40px;background:#211630ea;color:#ffe6ae;letter-spacing:1px}
+#detour{left:50%;right:auto;top:23%;bottom:auto;transform:translateX(-50%);width:auto;height:42px;min-width:150px;border-radius:22px;background:#15152fee;color:#94ffe8;border:2px solid #55dabc;padding:0 16px;font-size:13px;white-space:nowrap}
+#detour:active{scale:1}
+#modal #bench{margin:9px 0;color:#83f7d0;background:#153c43;font-size:14px}
+#modal .recipe{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;text-align:left;border-top:1px solid #ffffff30;padding:14px 0}
+#modal .recipe small{display:block;color:#c4bad9;font-size:12px}
+#modal .recipe button{padding:10px 6px;font-size:13px;min-height:44px}
+#modal .recipe button:disabled{background:#494057;color:#cec3db;opacity:.75}
+#modal .recipe button:last-child{background:#83f7d0}
+#modal .recipe button:last-child:disabled{background:#494057}
+.wallet{color:#ffcf72;font-weight:bold}

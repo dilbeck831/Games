@@ -797,6 +797,44 @@ function makeStreet(){
    renderer.copyFramebufferToTexture(corner,tex);
    renderer.render(shutter,screenCamera)
  }
+ function sideRoom(center){
+  const market=run.room.market;
+  const ground=market?0x9b7060:0x2b474b;
+  box(center,-5,0,w*2+1000,10,1000,ground);
+  box(center,180,-158,w*2+1000,420,15,market?0x22445c:0x192937);
+  for(let i=Math.floor((center-w)/166)-1;i<=Math.ceil((center+w)/166)+1;i++){
+   const x=i*166;
+   box(x,0,0,2,1,380,0x172034);
+   if(market){
+    for(const side of [-1,1])box(x+side*78,83,-109,7,166,7,0x573e2d);
+    for(let j=0;j<8;j++){
+     const c=j%2?0xffe8cd:i%2?0xc73d36:0x269d93;
+     box(x-72+20.5*j,141,-113,21,5,75,c,'solid',.24);
+     box(x-72+20.5*j,120,-77,21,22,5,c)
+    }
+    box(x,31,-115,149,61,52,0xa86036);box(x,63,-112,156,6,58,0xecd1ab);
+    for(let j=-2;j<=2;j++){
+     egg(x+j*27,71,-94,12,6,5,j%2?0x54acc1:0xef8456,'iron');
+     dot(x+j*27+6,72,-89,1.6,1.6,1,black)
+    }
+    beam(x,135,-84,x,100,-84,1.2,black);
+    egg(x,95,-84,8,12,8,0xff7734,'light');plane(x,96,-81,57,57,0xff7034,'glow')
+   }else{
+    box(x,124,-128,17,262,40,0x344552);
+    egg(x+80,51,-142,60,59,14,0x080c19);
+    for(let k=0;k<10;k++){
+     const a=k*PI/10,b=a+PI/10;
+     beam(x+80+60*cos(a),51+60*sin(a),-119,x+80+60*cos(b),51+60*sin(b),-119,7,0x526369,'iron')
+    }
+    for(let j=-3;j<=3;j++)box(x+80+j*14,47,-118,5,94-4*j*j,6,0x39434b,'iron');
+    beam(x,135,-110,x+166,135,-110,11,0x86523b,'iron');
+    box(x+80,158,-115,62,5,8,0x73ffca,'light');
+    plane(x+80,152,-86,145,98,0x45d7a8,'glow');
+    box(x,0,-80,168,2,31,0x177d73,'glass');
+    box(x,0,120,168,2,17,0x1a7468,'glass')
+   }
+  }
+ }
  function frame(list){
    if(loss)return false;
    const wide=w>750;
@@ -844,11 +882,20 @@ function makeStreet(){
      chunks.set(i,build(i*432,zone,chunk+36))
    }
    for(let [i,b] of chunks)if(i<min-1||i>max+1){dispose(b);chunks.delete(i)}
+   for(const b of chunks.values())for(const v of b.values())v.mesh.visible=!run.room;
    batch=active;for(const a of active.values())a.count=0;
+   if(run.room)sideRoom(center);
+   else if(routeName()){
+    const x=hatchX(),z=Z(255),tint=district%10===1?0x64ffad:0xffb742;
+    form('rod',x,1,z,28,2,28,0x12202b);
+    for(let i=-2;i<=2;i++)box(x+i*8,2,z,3,2,39-5*abs(i),0x768896,'iron');
+    for(let i=0;i<16;i++)dot(x+28*cos(i*PI/8),3,z+28*sin(i*PI/8),2,2,2,tint,'light');
+    plane(x,5,z,95,95,tint,'glow',-PI/2)
+   }
    let dread=run.dread||0;
    materials.fur.emissive.setRGB(.21*dread,.071*dread,.012*dread);key.intensity=2.85-1.8*dread;hemi.intensity=1.55-.71*dread;
    if(dread)scene.fog.color.lerp(col.set(0x44345b),dread*.8);
-   for(let i=Math.floor((center-w)/432);i<=Math.ceil((center+w)/432);i++){
+   if(!run.room)for(let i=Math.floor((center-w)/432);i<=Math.ceil((center+w)/432);i++){
      const x=i*432+190;
      const alive=!dread||x>cat.x-260+dread*320;
      if(alive&&(reduced||sin(t*5+i)+sin(t*11)<1.72)){
@@ -917,7 +964,7 @@ function makeStreet(){
        kitty(o);parent.identity();
        if(o.swing>0){
         let f=1-o.swing/.24;
-        const reach=(1+.25*run.level[0])*(o.fierce?1.3:1);
+        const reach=starterReach()*(1+.25*run.level[0])*(o.fierce?1.3:1);
         const slash=o.power?0xcaff51:run.level[0]?0x88ffff:o.fierce?0xff6850:0xffdf9e;
         for(let j=0;j<3;j++)for(let i=0;i<7;i++){
           function edge(k){let u=k/7;

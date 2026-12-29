@@ -24,7 +24,7 @@ function claw(p,aim=null){
   run.used=true;run.streak=run.time-run.last<.63?run.streak%3+1:1;run.last=run.time;
   let spin=p.dash>dashDelay-dashTime,fin=run.streak===3||p.charged,air=p.z>4&&!p.floor;
   let big=p.power>0,reach=(big?111:59)*(1+.25*run.level[0])*(spin||fin?1.3:air?1.16:1),depth=big||spin||fin?50:29;
-  reach*=growth();
+  reach*=growth()*starterReach();
   p.spin=spin;p.fierce=spin||fin;if((spin||fin)&&rings.length<10)rings.push({x:p.x,y:p.y-15,age:0,big:true,force:1.45});
   if(air)p.v=Math.min(p.v,-180);
   p.attackDelay=(big?giantDelay:normalDelay)*(run.berserk?.76:1);p.swipe=p.attackDelay;p.swing=.24;p.heavy=big;

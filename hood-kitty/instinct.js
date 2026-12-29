@@ -24,7 +24,8 @@ function finishClaw(id,cancel=false){
  cancelCharge()
 }
 function growth(){return 1+.02*(run.fullness||0)}
-function slashSize(p){return growth()*(p.power?111:59)*(1+.25*run.level[0])*1.3}
+function starterReach(){return run.starter===1?1+.1*run.rank:1}
+function slashSize(p){return starterReach()*growth()*(p.power?111:59)*(1+.25*run.level[0])*1.3}
 function directedHit(p,o,aim){
  const x=(o.x-p.x)/slashSize(p),y=(o.y-p.y)/50;
  return x*x+y*y<=1&&(x*aim.x+y*aim.y)>=.64*Math.hypot(x,y)
@@ -224,7 +225,7 @@ function hitSpirit(p,aim,reach,power){
    return
  }
  if(run.beast==='king')swarm(x,cat.y,3);
- run.flight=null;run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;run.dread=0;
+ run.flight=null;run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;scrapAward(2);run.dread=0;
  cat.hp=4;run.level[2]+=2;knockout();
  reward(x,p.y-64,'BANISHED',1500,mint);say(run.spirit+' DOWN   +2 SHIELDS');cue(188,1340,.18,.55)
 }
