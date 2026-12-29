@@ -72,3 +72,79 @@ body{height:100%;height:100dvh}
 #modal .recipe button:last-child{background:#83f7d0}
 #modal .recipe button:last-child:disabled{background:#494057}
 .wallet{color:#ffcf72;font-weight:bold}
+
+/* Tablet controls keep the original pointer targets and input handlers. */
+body.large{--r:clamp(90px,min(29vw,31svh),178px)}
+#pause,#audio{right:max(12px,env(safe-area-inset-right));width:48px;height:46px;border-radius:14px;background:#181831eb;border:1px solid #ffffff70}
+#pause{font:900 21px system-ui}
+#audio{top:max(62px,calc(env(safe-area-inset-top) + 53px));font:800 11px system-ui}
+#swap,#detour{min-height:46px}
+#install{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:600 12px system-ui;color:#d5ffe8;padding:4px 10px;background:#111128df;border-radius:9px;pointer-events:none;white-space:nowrap}
+#coach{position:absolute;display:flex;align-items:center;gap:9px;top:17%;left:50%;transform:translateX(-50%);padding:8px 15px;border:1px solid #8affde77;border-radius:22px;background:#121126ed;font:700 clamp(12px,1.65vh,16px) system-ui;pointer-events:none;width:max-content;max-width:78vw}
+#coach svg,#modal .tile svg,#modal .entry svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;flex-shrink:0;color:#78eddb}
+#modal{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#100d20cb;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#modal article{width:min(100%,624px);max-width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;padding:22px 24px;gap:15px;border-radius:26px;background:radial-gradient(ellipse at 18% 0%,#412b60,transparent 70%),#1c1935;border:1px solid #9e82c0;box-shadow:0 15px 40px #08051c99,inset 0 1px #fff3}
+#modal header,#modal footer{display:flex;align-items:center;gap:12px;flex:none}
+#modal h1{flex:1;font:900 clamp(24px,3.4vh,34px)/1.15 system-ui;letter-spacing:-.8px;text-shadow:0 2px #642d49;color:#ffda84;margin:0}
+#modal.guide h1{text-align:left}
+#modal p{font:500 16px/1.45 system-ui;margin:0;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-color:#ac90cd transparent;scrollbar-width:thin;color:#e6def8;padding:2px}
+#modal button{touch-action:manipulation;min-height:46px;font:800 16px system-ui;border:1px solid #ffffff30;box-shadow:0 2px 0 #0f0b23;border-radius:13px}
+#modal footer button{flex:1;padding:13px 8px;font-size:19px;background:#ffbe5b;color:#241730;min-height:54px}
+#modal #quick{background:#ffbe5b}
+#modal #back,#modal #visit:not(.tile),#modal.workshop #go:not(:last-child){background:#433660;color:#fff4e1;margin:0}
+#modal #back{padding:8px 16px}
+#modal .stats{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr;background:#131228ac;padding:11px 0;border-radius:14px;margin-bottom:14px}
+.stats span{font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:#bbb1d7;border-right:1px solid #ffffff21}
+.stats span:last-child{border:none}
+.stats b{display:block;font:800 19px/1.35 ui-monospace,monospace;color:#fff8e8;letter-spacing:0}
+.stats span:nth-child(2) b{color:#87f9d5}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#modal .tiles button.tile{display:flex;align-items:center;gap:14px;text-align:left;margin:0;padding:13px 15px;min-height:72px;min-width:0;background:#ffffff0e;border:1px solid #ffffff24;border-radius:15px;color:#fff7ee;font-size:17px;line-height:1.25}
+#modal .tiles button.tile:active{background:#534078;scale:.98}
+#modal .tile svg{background:#132c3d;padding:9px;width:44px;height:44px;border-radius:12px}
+#modal .tile:nth-child(4n+2) svg,#modal .tile:nth-child(4n+3) svg{background:#472e44;color:#ffca72}
+#modal #visit.tile svg{color:#ffad9d;background:#43263d}
+#modal small,.foot{display:block;color:#c8c2dd;font:500 14px/1.35 system-ui;margin-top:4px}
+#modal .foot{margin-top:14px;font-size:13px}
+#modal .entry,.settings>span{display:flex;align-items:center;gap:14px;margin-top:9px;padding:14px;border-radius:14px;text-align:left;background:#ffffff0c}
+#modal .entry:first-child,.settings>span:first-child{margin-top:0}
+#modal .entry b{font-weight:800}
+#modal .entry small,.settings>span small{font-size:15px}
+#modal .settings button{flex:0 0 42%;padding:10px 4px;background:#254254;color:#99ffe9}
+#modal #cashout{background:#ffc1ae;margin:16px 0 4px}
+#modal button:focus-visible{outline:3px solid #85ffec;outline-offset:-4px}
+@media(min-width:700px) and (min-height:700px){
+ #modal article{padding:26px;gap:20px}
+ #modal .tiles button.tile{min-height:82px;font-size:18px}
+}
+@media(max-width:560px),(max-height:620px){
+ #modal article{padding:13px;gap:10px;border-radius:20px}
+ #modal .tiles button.tile{padding:10px 7px;gap:7px;font-size:14px;min-height:60px}
+ #modal .tile svg{width:29px;height:29px;padding:5px;border-radius:8px}
+ #modal .tile small{font-size:11px}
+ .tiles{gap:7px}.stats b{font-size:15px}.stats span{font-size:10px}
+ #modal .entry small,.settings>span small{font-size:14px}
+ #modal .settings button{font-size:14px}
+ #modal .entry,.settings>span{padding:10px;gap:10px}
+ #modal footer button{min-height:46px;padding:8px}
+ #modal .foot{margin-top:10px;font-size:12px}
+ #modal p{font-size:14px}
+}
+@media(max-height:450px) and (min-width:600px){
+ #modal article{width:min(100%,820px);gap:6px;padding:8px 12px}
+ .tiles{grid-template-columns:repeat(4,1fr)}
+ #modal .stats{padding:5px;margin-bottom:7px}
+ #modal .foot{margin-top:7px}
+ #modal h1{font-size:21px}
+ #coach{top:29%}
+}
+#modal .tiles #bench.tile{margin:0;background:#ffffff0e;color:#fff7ee;font-size:inherit}
+#modal:not([hidden]) ~ #install{display:none}
+#modal details{text-align:left;border-top:1px solid #ffffff24;padding:12px 2px}
+#modal summary{color:#88ffe0;font-weight:750;cursor:pointer;line-height:44px}
+#modal .settings small{margin-top:0}
+#modal .entry:first-child{margin-top:0}
+#modal #go,#modal .tile{font-family:system-ui}
+@media(max-width:560px),(max-height:620px){#modal .tiles #bench.tile{font-size:14px}}
+@media(min-width:700px) and (min-height:700px){#modal .tiles #bench.tile{font-size:18px}}
+@media(max-width:480px){#coach{top:15%;max-width:88vw}}

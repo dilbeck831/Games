@@ -20,6 +20,13 @@ function portraits(){
 }
 function panel(state,title,html,go,callback){
  $('#joy').hidden=$('#draft').hidden=true;mode=state;held={};release();for(let key in queue)delete queue[key];audioFrame(0,true);
+ $('#coach').hidden=true;
+ const back=$('#back');
+ back.hidden=state!=='guide';back.onclick=()=>menu('pause');
+ $('#quick').hidden=state!=='workshop'||run.benchBack!=='pause';
+ $('#quick').onclick=resumeTrip;
+ $('#modal').className=state;
+ $('p').scrollTop=0;
  $('#modal').hidden=false;$('h1').textContent=title;$('p').innerHTML=html;
  $('#go').hidden=!go;$('#go').textContent=go;$('#go').onclick=callback;
  $('article').scrollTop=0
@@ -28,7 +35,7 @@ function resumeTrip(){$('#joy').hidden=!(run.joy>0);$('#draft').hidden=!run.opti
 function startTrip(){unlock();$('#modal').hidden=true;score=0;init()}
 function shelter(add=0){
  const tier=costs.filter(x=>nest.food>=x).length-1;
- panel('home',levels[tier],portraits()+'<span id="reaction">'+(add?'Dinner delivered! +'+add+' fish':'Tap a kitten to say hello.')+'</span><br>'+nest.food+' fish shared · '+(tier===6?'Fully restored':(costs[tier+1]-nest.food)+' to '+levels[tier+1])+benchLink()+'<br>Record '+nest.best+' pts · Best chain '+nest.chain+'<br>'+(canSave?'Saved in this browser':'Session only')+' · <span data-install>Hood Kitty V27</span>','NEW RUN',startTrip);
+ panel('home',levels[tier],portraits()+'<span id="reaction">'+(add?'Dinner delivered! +'+add+' fish':'Tap a kitten to say hello.')+'</span><br>'+nest.food+' fish shared · '+(tier===6?'Fully restored':(costs[tier+1]-nest.food)+' to '+levels[tier+1])+benchLink()+'<br>Record '+nest.best+' pts · Best chain '+nest.chain+'<br>'+(canSave?'Saved in this browser':'Session only')+' · <span data-install>Hood Kitty V28</span>','NEW RUN',startTrip);
  bindBench();
  for(let i=0;i<4;i++)$('[data-pet="'+i+'"]').onclick=()=>{unlock();$('#reaction').textContent=litter[i][0]+' '+litter[i][2]+'.';cue(370+i*45,690+i*38,.19,.19);nest.pet|=1<<i;saveNest()}
 }
@@ -54,16 +61,137 @@ function checkpoint(fed,bonus){
  saveNest()
 }
 let mealsAtGate=0;
+// The pause hub and its pages share the same frozen run. Only cashOut ends it.
+const glyphs={
+ cat:'M3 12V3l6 4h6l6-4v11c0 9-18 9-18 0z M8 12v1m8-1v1m-5 3h2',
+ gear:'M12 2l9 4v6q-1 7-9 10-8-3-9-10V6z M8 12l3 3 5-6',
+ bench:'M14 6a5 5 0 0 0-6 6l-6 6 4 4 6-6a5 5 0 0 0 6-6l-3 3-4-4z',
+ world:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17m6-14v17',
+ goals:'M7 3h10v6a5 5 0 0 1-10 0z M7 5H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v6m-5 1h10',
+ help:'M2 4q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1z M12 5v15',
+ prefs:'M3 6h7m4 0h7M3 12h12m4 0h2M3 18h3m4 0h11M10 4v4m9 2v4M6 16v4',
+ visit:'M2 11L12 2l10 9M5 9v12h5v-7h4v7h5V9',
+ move:'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3',
+ aim:'M4 20L20 4M9 4h11v11M4 12v8h8',
+ claw:'M3 20Q6 8 14 3M9 20Q12 8 19 4M15 20l6-11',
+ jump:'M3 19Q12-11 21 19m-7-3 7 3 1-7',
+ slam:'M12 2v14m-6-6 6 6 6-6M3 21h18',
+ cancel:'M4 10h11a5 5 0 0 1 0 10H9M10 4l-6 6 6 6',
+ fish:'M2 12q7-10 15-3l5-4v14l-5-4Q9 22 2 12z M8 11v1',
+ hold:'M7 12V4a2 2 0 0 1 4 0v6l8 2v5l-3 5H9l-6-8q0-4 4-2z'
+};
+function icon28(k){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[k]+'"/></svg>'
+}
+function entry(title,body,icon,accent){
+ return '<span class="entry">'+(icon?icon28(icon):'')+'<span><b style="color:'+(accent||'#fff3dc')+'">'+title+'</b><small>'+body+'</small></span></span>'
+}
+function runStats(){
+ return '<span class="stats">'+[['Block',district],['Score',score.toLocaleString('en-US')],['KOs',run.kills],['Bosses',run.bosses]].map(([k,n])=>'<span>'+k+'<b>'+n+'</b></span>').join('')+'</span>'
+}
+const pages28={cat:'My Cat',gear:'Equipment',bench:'Workshop',world:'World',goals:'Challenges',help:'How to Play',prefs:'Settings',visit:'Return Home'};
+const routePrize=['','Farts or two shields','Six extra fish for home','Ghost Kitten hunts nearby foes','Butcher Claws add 35% reach','Shadow Veil protects after dashes','Plasma Dash blasts nearby foes','Bone Charm summons allies every third KO'];
 function menu(m){
- saveNest();let lost=m==='lost';
- panel(m,lost?'Caught!':'Paused','Block '+district+' · '+score+' pts · Record '+nest.best+'<br>'+(lost?'Dropped '+run.bag+' fish. Your shelter is safe.':'Bag '+run.bag+' · Shields '+run.level[2])+'<br>'+run.kills+' KOs · '+run.bosses+(run.bosses===1?' boss':' bosses')+(lost?'':benchLink())+heatReport()+'Look for glowing hatches on blocks ending in 1–7. Tap the route button or press E. Earn 3 scrap per clear. Tap Exit to leave early.'+loadout()+fieldGuide()+(lost?'':'<button id="difficulty">'+(rampage?'MODE · RAMPAGE':'MODE · CLASSIC')+'</button><br>Rampage auto-revives you. Every 3 KOs heal a heart. Fill Fury for 8 seconds of invincible attacks. Classic allows defeat.<br>Hold Claw to fight spirits or run past them.<br>')+daily()+'<br>Move with the stick or WASD. J jumps, K claws, L dashes.<br>Jump twice by a fence or pipe to scale it. Follow the mint ledges.<br>Down + dash slides. Down while falling slams. Hold Claw or K for a heavy hit and continuous attacks.<br>Drag Dash to aim, release to launch or return to cancel. Hold Jump to mark a foe and release to pounce.<br>Thick Fur + Hungry Hunter unlock Tank Cat. Dash through foes and breakables. Tap Bazooka (B) to lob a shell toward enemies. Steer to favor a direction. Tap for every shot or hold to fire continuously. Fury launches three bombs per shot. Dash, Blink and Claw respond to every tap. Pink yarn ties up nearby pursuers for 3 seconds. A mint paw protects you for 5 seconds.<br>Spring Paws + Adrenaline unlock Shadow Cat. Blink (N) teleports and hides you for a second. Thick Fur + Street Smarts unlock Celestial Cat, restoring a missing heart with brief protection every 15 seconds.<br>Sidestep orange charge lanes or jump over the rush.<br>Drag Claw to aim the next strike. Release to hit or drag back to cancel.<br>Razor Claws + Adrenaline unlock Berserker. Spring Paws + Street Smarts unlock Thunder Cat.<br>Gold-striped armor breaks on the first hit. A heavy strike pierces it.<br>Milk restores a heart or adds a shield at full health. Hit hydrants twice to destroy them.<br>Hold Claw beside a car to flatten it and earn a shield. Riders flee from each bus stop.<br>Claw carts and cans to launch them. Land on bags to bounce.<br>Six fish feed the kittens as you pass. Take extras home to save them. Carry them through a clean block for 50 points each, up to 500.<br>Tap a skill or press 1–3. The first activates after 10 seconds.<br><button id="visit">'+(lost?'SHELTER':'END RUN & GO HOME')+'</button> <span data-install>Hood Kitty V27</span>',lost?'TRY AGAIN':'RESUME',lost?startTrip:resumeTrip);
- if(!lost&&!reduced){
-  $('p').innerHTML+='<br><button id="steady">'+(steady?'CAMERA · STEADY':'CAMERA · DYNAMIC')+'</button>';
-  $('#steady').onclick=steadyView
+ saveNest();
+ if(m==='lost'){
+  panel('lost','Caught!',runStats()+'Dropped '+run.bag+' fish. Your shelter is safe.<br>Best score · '+nest.best+'<br><button id="visit">Visit shelter</button><details><summary>Run details</summary>'+daily()+loadout()+heatReport()+'</details><details><summary>Evolution guide</summary>'+fieldGuide()+'</details>','Try again',startTrip);
+  $('#visit').onclick=()=>shelter();return
  }
- if(!lost)bindBench();
- if(!lost)$('#difficulty').onclick=toggleRampage;
- $('#visit').onclick=lost?()=>shelter():cashOut
+ const b=readBench(),unlocked=forms.filter(f=>run[f.flag]),dailyLabel=daily();
+ const desc=[unlocked.length+' of 8 forms',run.gear+' of 6 legends',b.scrap+' scrap',run.room?detours[run.room.id][0]:detours.slice(1).filter((_,i)=>nest.clears&(1<<i)).length+' of 7 cleared',dailyLabel.includes('complete')?'Daily complete':'Daily goal','Touch controls',rampage?'Rampage':'Classic','End run · '+run.bag+' fish'];
+ panel('pause','Paused',runStats()+'<span class="tiles">'+Object.keys(pages28).map((k,i)=>
+  '<button class="tile" id="'+k+'">'+icon28(k)+'<span>'+pages28[k]+'<small>'+desc[i]+'</small></span></button>').join('')+
+  '</span><span class="foot">'+run.level[2]+' shields · '+run.bag+' fish in bag · <span data-install>Hood Kitty V28</span></span>','Resume',resumeTrip);
+ for(const k of Object.keys(pages28))if(k!=='bench')$('#'+k).onclick=()=>openPage(k);
+ bindBench()
+}
+function openPage(k){
+ let html='';
+ if(k==='visit'){
+  html=entry('End this run?','Bring '+run.bag+' bagged fish home. Your shelter, workshop and records stay saved. Run gear and evolutions reset.','visit')+'<button id="cashout">End run &amp; go home</button>'
+ }else if(k==='cat'){
+  html='Combine two skills to evolve. You keep the forms you unlock this run.'+forms.map(f=>{
+   const a=moves[f.flag],pair=f.pair.map(i=>(run.level[i]||run.learned[i]?'✓ ':'')+perks[i][0]).join(' + ');
+   return entry((run[f.flag]?'★ ':'')+f.name+' · '+a[1],pair+'<br>'+a[2],null,f.color)
+  }).join('')+entry('Passive perks','Tank rams foes while dashing. Celestial restores a missing heart with brief protection every 15 seconds.','gear')
+ }else if(k==='gear'){
+  html=entry('Starter · '+(recipes[run.starter]?.[0]||'None'),run.rank?'Rank '+run.rank+' · '+recipes[run.starter][1]:'Craft a starter in the Workshop for your next run.','bench')+
+   entry('Mastery · '+run.ranks+'/3',masterySkills.map(([n,d],i)=>n+' '+run.mastery[i]+' · '+d).join('<br>')+'<br>Choose at 100, 200 and 350 KOs.','goals')+
+   relics.map(([n,name,d],i)=>entry((i===5&&run.haloSpent?'Spent':run.gear>i?'Equipped':n+' KOs')+' · '+name,d,'gear',run.gear>i?mint:gold)).join('')+
+   ['scout','cleaver','veil','plasma','boneCharm'].map((flag,i)=>run[flag]?entry(detours[i+3][0],routePrize[i+3],'world',mint):'').join('')
+ }else if(k==='world'){
+  html='Tap the button near a glowing hatch. The number is the last digit of the block. Clears are tracked from V28. Clear a room for 3 scrap. Exit early to return to the street.'+
+   detours.slice(1).map(([name,n,s,unit],i)=>entry((i+1)+' · '+name+(run.room?.id===i+1?' · Inside':nest.clears&(1<<i)?' · Cleared':''),n+' '+unit+' in '+s+'s · '+routePrize[i+1],null,gold)).join('')+
+   entry('Boss warnings','Leave orange rings and jump charge lanes. Rat King resurfaces at the marker. Golem slams twice at half health. Sidestep Mother Crow’s second sweep and strike on landing.','aim')+
+   heatReport()
+ }else if(k==='goals'){
+  html=entry(daily(),'Earn 2,500 points once a day.','goals',gold)+entry('This run',run.fish+' fish · '+run.giant+' giant KOs · '+run.clean+' clean blocks · '+juice.best+' best chain','fish')+
+  entry('Personal best',nest.best.toLocaleString('en-US')+' points · '+nest.chain+' chain','cat')+entry('Neighborhood', (run.event||'Regular block')+' · Heat '+heatRank()+'/6 · '+run.heatScrap+' bonus scrap','world')
+ }else if(k==='help'){
+  html=[
+   ['move','Move','Drag the left stick. Keep steering while attacking with your right thumb.'],
+   ['fish','Feed the kittens','Collect six fish before the shelter. Take extras home in your bag. A clean block earns 50 points per carried fish, up to 500.'],
+   ['claw','Tap or hold Claw','Tap repeatedly or hold for heavy, continuous attacks. Fight spirits or sprint past them. Heavy hits pierce striped armor. Hold beside cars to wreck them for shields.'],
+   ['aim','Aim a strike or dash','Drag from Claw or Dash toward a target. Release to launch.'],
+   ['cancel','Cancel aiming','Drag back to the center of the button before you lift your thumb.'],
+   ['jump','Jump and climb','Tap Jump again beside a fence or pipe to climb. Follow mint ledges. Bounce off bags.'],
+   ['hold','Pounce','Hold Jump until a foe is marked. Release to dive.'],
+   ['slam','Slam or slide','Pull the stick down while falling to slam. Hold down and tap Dash on the ground to slide.'],
+   ['cat','Evolve','Pick a skill when the cards appear. The first is selected after 10 seconds. See My Cat for pairs. Hold the colored special and tap Swap to cycle.'],
+   ['aim','Bazooka and Blink','Tank and Shadow keep dedicated buttons. Steer to aim rockets. Tap for each shot or hold to repeat. Fury fires three. Blink hides you briefly.'],
+   ['gear','Street pickups','Milk heals or shields. Pink yarn traps pursuers for 3 seconds. A mint paw protects for 5 seconds. Hit hydrants twice and claw carts or cans to launch them.'],
+   ['world','Keyboard','WASD or arrows move. J jumps, K claws, L dashes. B fires, N blinks, M uses a special, Q swaps, E enters a route. Use 1–3 to choose skills and P to pause.']
+  ].map(([ic,n,d])=>entry(n,d,ic)).join('')
+ }else if(k==='prefs'){
+  html='<span class="settings">'+[
+   ['difficulty','Mode · '+(rampage?'Rampage':'Classic'),'Rampage revives you, heals every third KO and grants 8 seconds of Fury. Classic allows defeat.'],
+   ['sounds','Effects · '+(muted?'Off':mix?'On':'Enable'),'Action sounds only.'],
+   ['sizing','Buttons · '+(nest.large?'Large':'Standard'),'Adjust the joystick and attack targets together.'],
+   ['tips','Tips · '+(nest.tips===false?'Off':'On'),'Show brief controls as you play. Turn on to replay tips.'],
+   ...(reduced?[]:[['steady','Camera · '+(steady?'Steady':'Dynamic'),'Steady reduces movement and impact effects.']])
+  ].map(([id,n,d])=>'<span><button id="'+id+'">'+n+'</button><small>'+d+'</small></span>').join('')+'</span>'
+ }
+ panel('guide',pages28[k],html,'Resume',resumeTrip);
+ if(k==='visit')$('#cashout').onclick=cashOut;
+ if(k==='prefs'){
+  $('#difficulty').onclick=()=>{toggleRampage();$('#difficulty').textContent='Mode · '+(rampage?'Rampage':'Classic')};
+  $('#sounds').onclick=()=>{toggleSound();$('#sounds').textContent='Effects · '+(muted?'Off':'On')};
+  if(!reduced)$('#steady').onclick=()=>{steadyView();$('#steady').textContent='Camera · '+(steady?'Steady':'Dynamic')};
+  $('#tips').onclick=()=>{nest.tips=nest.tips===false;nest.seenTips=0;run.tipEnd=0;saveNest();$('#tips').textContent='Tips · '+(nest.tips?'On':'Off')};
+  $('#sizing').onclick=()=>{nest.large=!nest.large;saveNest();applySize();$('#sizing').textContent='Buttons · '+(nest.large?'Large':'Standard')}
+ }
+}
+function applySize(){document.body?.classList.toggle('large',!!nest.large)}
+const lessons=[
+ ['fish','Collect 6 fish for the kittens'],
+ ['jump','Tap Jump to clear obstacles'],
+ ['claw','Hold Claw to attack nearby foes'],
+ ['hold','Hold Claw beside a car to wreck it'],
+ ['visit','Bring extra fish home from Pause'],
+ ['cat','Thick Fur + Hungry Hunter unlock Tank']
+];
+function coach(){
+ const tip=$('#coach');
+ if(mode==='ready'&&nest.tips!==false&&!nest.seenTips){
+  if(tip.hidden){tip.innerHTML=icon28('move')+'Drag the left stick to move';tip.hidden=false}
+  return
+ }
+ if(mode!=='play'||nest.tips===false||run.joy>0||run.options||run.room||run.hunt!=null||timeout>0||run.recapTime>0||nearHatch()){
+  if(!tip.hidden)tip.hidden=true;
+  return
+ }
+ if(run.tipEnd>run.time){tip.hidden=false;return}
+ if(!tip.hidden)tip.hidden=true;
+ if(run.time<(run.tipEnd||0)+.6||nest.seenTips===63||run.time<(run.tipCheck||0))return;
+ run.tipCheck=run.time+.25;
+ const i=lessons.findIndex((_,j)=>!(nest.seenTips&(1<<j))&&(
+  j===0?meals<6:j===1?boxs.some(o=>o.x>=cat.x-10&&o.x<cat.x+140):
+  j===2?foes.some(e=>!e.dead&&abs(cat.x-e.x)<150):
+  j===3?boxs.some(o=>o.type==='car'&&abs(cat.x-o.x)<140):
+  j===4?run.bag>0||meals>=6:run.time>18&&!run.tank));
+ if(i<0)return;
+ const [ic,msg]=lessons[i];tip.innerHTML=icon28(ic)+msg;tip.hidden=false;
+ run.tipEnd=run.time+2.6;nest.seenTips=(nest.seenTips||0)|(1<<i)
 }
 const skillColors=['#7ffaff','#cba1ff','#b7ddff','#ffc754','#83ffb9','#ff826c'];
 const shortSkills=['Reach +25%','Extra jump','Block a hit','Fish +50%','Fish magnet','Speed on hit'];

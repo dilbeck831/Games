@@ -133,6 +133,7 @@ function leaveRoom(win){
  if(run.mark)run.mark.at+=elapsed;
  if(run.nextSmash!=null)run.nextSmash+=elapsed;
  if(win){
+  nest.clears=(nest.clears||0)|(1<<(room.id-1));
   coolHeat(25);
   const duplicate=!!run[[null,null,null,'scout','cleaver','veil','plasma','boneCharm'][room.id]];
   let msg;
