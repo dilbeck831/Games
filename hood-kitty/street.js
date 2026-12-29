@@ -1004,7 +1004,12 @@ function makeStreet(){
    if(run.hunt!=null||run.sighting){
      group(run.sighting||run.hunt,0,run.sighting?-135:run.warning?-118:Z(cat.y),run.sighting?.7:run.warning?.8+.2*run.dread:1);
      const dark=run.flashHit?0xffe6bb:0x0c0919;
-     if(run.beast==='crow'&&run.hunt!=null){
+     if(run.beast==='warden'&&run.hunt!=null){
+       group(run.hunt,0,run.warning?-110:Z(cat.y),run.warning?1.6:2.15,-.64);
+       beastModel(true,t*11,true);
+       box(0,29,0,20,7,21,0x2a354b,'iron');
+       for(let i=-1;i<=1;i++)box(6*i,33,0,3,3,19,0xff6333,'light')
+     }else if(run.beast==='crow'&&run.hunt!=null){
        group(run.hunt,run.altitude,run.warning?-118:Z(run.birdY),run.warning?.77:1,run.flight?.dir===-1?PI+.35:-.35);motherCrow()
      }else if(run.beast==='king'&&run.hunt!=null){
        if(!run.buried){group(run.hunt,0,run.warning?-118:Z(cat.y),run.warning?1.9:2.35,-.65);beastModel(false,t*11,true)}

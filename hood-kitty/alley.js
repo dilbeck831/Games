@@ -103,7 +103,7 @@ function dentCar(o,dir,force,direct){
  swish(force,x,glass?5200:1500);cue(glass?2460:450,glass?630:83,.12,.18,x);
  gainFury(3);
  if(done){
-   o.wrecked=true;scrapAward(1);run.wrecks=(run.wrecks||0)+1;
+   o.wrecked=true;raiseHeat(14);scrapAward(1);run.wrecks=(run.wrecks||0)+1;
    emit(o.x,o.y-6,24,gold,1.5);reward(o.x,o.y-44,'TOTALLED',1000);
    say('SCRAP METAL   +1 SHIELD');run.level[2]++
  }else reward(o.x,o.y-o.height-8,glass?'GLASS':o.damage>=7?'CRUSH':'DENT',glass?150:45)
@@ -112,7 +112,7 @@ function strike(o,dir,force,direct=false){
  if(o.type==='milk'||o.type==='bell'||o.type==='yarn'||o.type==='ghost')return;
  if(o.type==='hydrant'&&o.broken&&!o.past){
    if(o.demolished||o.age<.09)return;
-   o.demolished=true;o.spray=1.35;
+   o.demolished=true;raiseHeat(7);o.spray=1.35;
    burstAt(o.x,o.y-12,'#ca3531',24,o.y,1.6,dir);
    punch(o.x,o.y-8,1.55,dir);streetNoise(o);
    reward(o.x,o.y-18,'DEMOLITION',175);gainFury(5);return

@@ -77,11 +77,11 @@ function arsenalTick(p,fast,landed){
  while(run.pulses.length&&now-run.pulses[0].born>=.32)run.pulses.shift();
  while(run.shells.length&&now-run.shells[0].born>=.42){
   const q=run.shells.shift();
-  bossAt(q.X,92,2);wave(q.X,q.Y,92,'#ff9832',2.15);streetNoise({x:q.X,y:q.Y});
+  raiseHeat(1);const radius=92*(1+.2*run.mastery[0]);bossAt(q.X,radius,2);wave(q.X,q.Y,radius,'#ff9832',2.15);streetNoise({x:q.X,y:q.Y});
   for(const o of boxs)if(o.kind===6&&Math.hypot(o.x-q.X,(o.y-q.Y)*1.35)<83)strike(o,Math.sign(o.x-q.X)||q.dir,1.8,true)
  }
  if(landed&&run.gear){
-  wave(p.x,p.y,61,'#69eaff',1.25);cue(1430,128,.13,.18,p.x)
+  wave(p.x,p.y,61*(1+.2*run.mastery[0]),'#69eaff',1.25);cue(1430,128,.13,.18,p.x)
  }
  if(run.gear>=2&&fast&&!run.wasFast){
   run.trail={x:p.x,y:p.y,X:p.x,Y:p.y,end:now+.65};run.trails.push(run.trail)
@@ -176,4 +176,96 @@ function drawArsenal(project){
   for(let i=0;i<8;i++)oval(x+R*.54*Math.cos(i*2.4),y-14+R*.27*sin(i*2.4)-u*22,14*(1-u),16*(1-u),i%2?white:b.color)
  }
  g.restore()
+}
+
+// Neighborhood response stays local to the current run. Reinforcements are
+// limited per block so stopping to fight cannot generate unlimited patrols.
+const heatNames=['Quiet','Alert','Patrol','Animal control','Drone','Containment','Max heat'];
+const masteryAt=[100,200,350];
+const masterySkills=[['Blast','+20% bomb & jump'],['Magnet','+35 fish pull'],['Guard','+1 shield + bosses']];
+function heatRank(n=run.heat){
+ return n>=95?6:n>=75?5:n>=55?4:n>=40?3:n>=25?2:n>=10?1:0
+}
+function raiseHeat(amount){
+ if(run.room)return;
+ run.heat=Math.min(100,run.heat+amount);run.noiseAt=run.time
+}
+function coolHeat(amount){
+ run.heat=Math.max(0,run.heat-amount);
+ if(heatRank()<4)run.drone=null
+}
+function heatReport(){
+ const rank=heatRank();
+ return '<br><b>Heat '+rank+'/6 · '+heatNames[rank]+'</b> · Peak '+run.peakHeat+'/6 · +'+run.heatScrap+' scrap<br>'+
+ 'Street KOs, explosions and wrecks raise Heat. Move quietly, take a detour or feed the kittens to cool off. Finish a block at Heat 4+ for bonus scrap. At maximum Heat, the Warden hunts on clear blocks.'+
+ '<br>Mastery · '+masterySkills.map(([name],i)=>name+' '+run.mastery[i]).join(' / ')+
+ (masteryAt[run.ranks]?' · Next at '+masteryAt[run.ranks]+' KOs':' · Complete')+'<br>'
+}
+function offerMastery(){
+ run.options=[6,7,8];run.timer=10;
+ $('#draft').innerHTML=masterySkills.map(([name,desc],i)=>'<button id="pick'+i+'" style="--skill:#ffcf72">'+(i+1)+' '+name+' '+(run.mastery[i]+1)+'<small>'+desc+'</small></button>').join('')+'<i></i>';
+ for(let i=0;i<3;i++)$('#pick'+i).onclick=()=>choose(i);
+ $('#draft').hidden=false;cue(480,1480,.2,.18)
+}
+function heatCheckpoint(fed){
+ const rank=heatRank();
+ if(rank>=4){
+  const extra=rank===6?2:1;
+  scrapAward(extra);run.heatScrap+=extra
+ }
+ if(fed)coolHeat(8);
+ run.drone=null
+}
+function heatTick(dt){
+ if(run.room)return;
+ if(run.time-run.noiseAt>3||run.time<run.hiddenUntil)coolHeat(dt*(run.time<run.hiddenUntil?12:4));
+ const rank=heatRank(),x=cat.x;
+ run.peakHeat=Math.max(run.peakHeat,rank);
+ if(rank>run.announcedHeat){
+  run.announcedHeat=rank;
+  if((!timeout||toast.startsWith('HEAT '))&&!run.joy&&!run.options)say('HEAT '+rank+' · '+heatNames[rank].toUpperCase());
+  cue(225,390+rank*80,.1,.14)
+ }
+ if(rank>=2&&run.patrol!==district&&x<finish-270&&district>1){
+  run.patrol=district;
+  const count=rank>=5?3:rank>=3?2:1;
+  for(let j=0;j<count;j++){
+   const e=critter('dog',x+202+28*j,j===1?272:177,600+j);
+   if(j){delete e.species;e.armor=true}
+   foes.push(e)
+  }
+ }
+ if(rank<4||run.hunt!=null||run.time<run.hiddenUntil){run.drone=null;return}
+ if(!run.drone&&run.time>=run.scanAt&&x<finish-180){
+  run.drone={x:x+clamp((cat.vx||0)*.28,-75,75),y:cat.y,at:run.time+1};
+  run.scanAt=run.time+(rank>4?3.5:5);cue(950,430,.15,.15)
+ }
+ const q=run.drone;
+ if(!q||run.time<q.at)return;
+ run.drone=null;emit(q.x,q.y,10,'#ff8256');
+ if(Math.hypot(x-q.x,(cat.y-q.y)*1.45)<37&&cat.z<20&&cat.dash<=0&&cat.inv<=0&&!cat.power&&!run.fury){
+  cat.inv=1.45;juice.red=.36;thump(1,cat.x);
+  if(run.level[2])run.level[2]--;
+  else{run.hurt=true;cat.hp--;survive()}
+ }
+}
+function drawScan(project){
+ const q=run.drone;if(!q||run.room)return;
+ const [x,y]=project(q.x,q.y),rx=abs(project(q.x+37,q.y)[0]-x),ry=abs(project(q.x,q.y+25)[1]-y);
+ const left=clamp(q.at-run.time,0,1),u=y-72-7*sin(t*7);
+ oval(x,y,rx,ry,'#ff512e4d');
+ for(const k of [1,left]){
+  g.beginPath();g.ellipse(x,y,rx*k,ry*k,0,0,Math.PI*2);g.lineWidth=2;g.strokeStyle=k===1?'#ff794d':white;g.stroke()
+ }
+ stroke('#ff725699',1.5,x,u,x,y);
+ for(const s of [-1,1]){
+  stroke(ink,4,x,u,x+14*s,u-5);oval(x+14*s,u-7,7+2*sin(t*35),1.5,white)
+ }
+ oval(x,u,10,6,ink);oval(x,u,4,3,'#ff5335')
+}
+function drawHeat(left,yy,width){
+ const rank=heatRank();if(!rank)return;
+ const x=left+width*.37+22,y=yy+30,s=(width*.31-22)/6;
+ label('HEAT',x-22,y+3,7,gold,'left');
+ for(let i=0;i<6;i++)r(x+i*s,y,s-2,3,i>=rank?'#493d53':rank>=5?'#ff5446':rank>=3?'#ff9237':'#ffd969')
 }

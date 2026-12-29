@@ -88,7 +88,7 @@ function useHatch(){
  run.dread=0;
  run.room={id,boss,born:run.time,market,hadPlague:run.plague,count:0,goal:detours[id][1],until:run.time+detours[id][2],
   street:{foods,foes,boxs,boosts,behind,ahead,x:cat.x,y:cat.y,cam},start:finish+72-LENGTH};
- run.visited=district;cleanPortal();
+ run.visited=district;run.drone=null;cleanPortal();
  timeout=0;const x=run.room.start;
  cat.x=x+175;cat.y=220;cam=Math.max(0,cat.x-w*.38);
  foods=[];foes=[];boxs=[];boosts=[];behind=[];ahead=[];
@@ -133,6 +133,7 @@ function leaveRoom(win){
  if(run.mark)run.mark.at+=elapsed;
  if(run.nextSmash!=null)run.nextSmash+=elapsed;
  if(win){
+  coolHeat(25);
   const duplicate=!!run[[null,null,null,'scout','cleaver','veil','plasma','boneCharm'][room.id]];
   let msg;
   if(room.id===3){

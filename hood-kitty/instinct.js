@@ -61,7 +61,7 @@ function instinct(dt,p){
 function drawInstinct(project){
  const p=cat,h=p.grip,e=p.focus;
  if(mode!=='play')return;
- g.save();drawDetour(project);drawArsenal(project);drawBolts(project);drawLanding(project,p);
+ g.save();drawScan(project);drawDetour(project);drawArsenal(project);drawBolts(project);drawLanding(project,p);
  if(h?.aim&&e&&!e.dead&&foes.includes(e)){
   const [x,y]=project(e.x,e.y),[X]=project(e.x+18,e.y);
   g.beginPath();g.ellipse(x,y,abs(X-x),5,0,0,Math.PI*2);
@@ -191,7 +191,7 @@ function knockout(){
   run.boneCount=0;
   for(const dir of [-1,1])effect('pack',cat.x+dir*24,cat.y,cat.x+dir*100,cat.y,'#e1b8ff',1.45,{dir,rat:true})
  }
- run.kills++;equipLegend();collectReward(0,1,1);
+ run.kills++;raiseHeat(run.kos>=3?1.25:.7);equipLegend();collectReward(0,1,1);
  if(!rampage)return;
  run.kos++;run.window=12;
  if(run.kos%3===0&&cat.hp<4){cat.hp++;cue(520,1120,.12,.24)}
@@ -230,7 +230,7 @@ function hitSpirit(p,aim,reach,power){
    return
  }
  if(run.beast==='king')swarm(x,cat.y,3);
- run.flight=null;run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;scrapAward(2);run.dread=0;
- cat.hp=4;run.level[2]+=2;knockout();
- reward(x,p.y-64,'BANISHED',1500,mint);say(run.spirit+' DOWN   +2 SHIELDS');cue(188,1340,.18,.55)
+ run.flight=null;run.mark=null;run.hunt=null;run.escaped=district;run.escapes++;run.bosses++;const warden=run.beast==='warden';scrapAward(warden?6:2);if(warden)coolHeat(80);else raiseHeat(12);run.dread=0;
+ cat.hp=4;run.level[2]+=2+run.mastery[2];knockout();
+ reward(x,p.y-64,'BANISHED',1500,mint);say(run.spirit+' DOWN +'+(2+run.mastery[2])+' SHIELDS');cue(188,1340,.18,.55)
 }
