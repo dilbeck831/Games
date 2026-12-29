@@ -1,0 +1,64 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Guard Kitties</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#85cdda;color:#492b29;font:900 clamp(14px,2.3vh,22px) 'Arial Rounded MT Bold',ui-rounded,'Trebuchet MS',sans-serif;overflow:hidden}
+main{position:relative;height:100dvh;overflow:hidden;background:url(yard.webp) center/cover}
+button,.box{cursor:pointer;color:inherit;font:inherit;border:3px solid #57352c;border-radius:22px;background:linear-gradient(#fffdf0,#ffe7b6);box-shadow:inset 0 -4px #e8b579,0 4px #49251e,0 7px 9px #47211844;padding:.55em .9em;transition:transform .12s}
+button:hover{transform:translateY(-3px);filter:brightness(1.05)}button:active{transform:translateY(3px) scale(.96)}
+header,nav,#info,#stats,#right,.row{display:flex;align-items:center;gap:.6em}
+header{position:absolute;inset:3% 2.5% auto;justify-content:space-between;z-index:4;align-items:flex-start}
+#info{padding:.28em .7em .45em .3em;text-align:left;border-radius:50px}
+#face{width:3em;height:3em;background:#ffcd62 url(cat.webp) center 16%/120% auto;border-radius:50%;border:2px solid}
+small{font-size:.67em}#xp{width:6em;height:.5em;margin-top:4px;border-radius:10px;background:#694238;overflow:hidden}i{display:block;height:100%;background:#ffb529;border-radius:inherit}
+#stats{margin-top:.75em;gap:.3em;background:#402834da;border-radius:30px;padding:.35em .6em;font-size:.95em;justify-content:center}#stats span{width:1.9em;background:#1e1924;height:.52em;border-radius:2em}
+#right>*{border-radius:50px;padding:.6em}#right{justify-content:end}
+#switch{margin-top:.8em;background:linear-gradient(#8bf5db,#41cfbb);box-shadow:inset 0 -4px #25ada5,0 4px #49251e;float:right}
+h1{position:absolute;left:50%;top:3%;transform:translateX(-50%) rotate(-3deg);font:bold italic min(5.9vw,8vh) Georgia;margin:0;white-space:nowrap;letter-spacing:-.065em;color:#ffcb42;paint-order:stroke;-webkit-text-stroke:.13em #50291e;filter:drop-shadow(0 4px #50291e) drop-shadow(0 2px 0 #fff7dc)}
+h1 b{color:#fff7df}
+nav,#message,#panel,#pet,.center{position:absolute;left:50%;translate:-50% 0}
+nav{bottom:4%;gap:min(1.3vw,2vh);z-index:5}
+nav button{min-width:min(13.8vw,15vh);padding:.35em .55em .55em;white-space:nowrap}
+nav strong{display:block;font-size:min(5.8vh,6vw);filter:drop-shadow(0 3px 1px #67200f44);margin-bottom:.05em}
+.gold,nav button:nth-child(6){background:linear-gradient(#ffea83,#ffb62c);box-shadow:inset 0 -5px #ed8f29,0 4px #49251e}
+#pet{height:min(58vh,78vw);width:min(58vh,78vw);bottom:23%;cursor:pointer;transition:bottom .4s}
+#pet:before{content:'';position:absolute;bottom:2%;left:15%;width:70%;height:11%;background:#42201488;filter:blur(8px);border-radius:50%}
+#hero{position:absolute;width:100%;height:100%;object-fit:contain;transform-origin:bottom;animation:breathe 3s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{50%{transform:scale(1.012,.976) rotate(1deg)}}
+#message{pointer-events:none;bottom:81%;background:#fff9e7;border:2px solid;border-radius:25px;padding:.5em 1em;z-index:3;white-space:nowrap;box-shadow:0 3px #563230;display:none}
+#panel{top:50%;translate:-50% -50%;z-index:7;text-align:center;width:min(94%,450px);padding:1.2em;box-shadow:0 5px #563230,0 0 0 150vmax #27162877;cursor:auto;max-height:94%;overflow:auto}
+#panel button{margin:.35em}h2,p{margin:.4em 0 .7em}
+#panel .row button{padding:.5em;margin:.18em}#panel img{width:min(18vw,95px);display:block}#panel .row{justify-content:center;gap:0}
+#waterline{display:none;position:absolute;inset:59% 0 0;background:repeating-radial-gradient(ellipse 40% 8% at center top,#8fffff4d,transparent 20%,#47ccdd55 34%),linear-gradient(#4fc9d7cc,#047fba);border-top:4px solid #beffff;animation:swell 2s infinite alternate}
+@keyframes swell{to{translate:0 2vh}}
+#prop{position:absolute;bottom:20%;font-size:12vh;pointer-events:none}
+#dark{position:absolute;inset:0;pointer-events:none;background:#14154988;display:none}
+.flower,.burst{position:absolute;pointer-events:none;z-index:2}
+.flower{width:12px;height:8px;background:#ffc4d8;border-radius:90% 0;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(-15vw,-10vh)}to{transform:translate(20vw,110vh) rotate(700deg)}}
+.burst{font-size:2em;animation:float .9s forwards;z-index:6}
+@keyframes float{to{transform:translateY(-110px) rotate(15deg);opacity:0}}
+#paws{display:none;position:absolute;bottom:-5vh;width:100%;pointer-events:none;justify-content:space-around}
+#paws div{width:15vh;height:33vh;border-radius:9vh;background:linear-gradient(#fff7db 28%,#ffbc45 29% 43%,#c56825 44% 52%,#ffae43 53% 65%,#d3772c 66% 74%,#ffa243 75%);border:4px solid #723820;transform:rotate(24deg);box-shadow:inset -10px -5px 10px #a3412266}
+#paws div+div{transform:rotate(-24deg)}
+#field{position:absolute;inset:0;touch-action:none;display:none;background:#09234433}
+#field img{position:absolute;bottom:0;width:min(25vw,25vh);translate:-50% 0;pointer-events:none}
+#field span{position:absolute;font-size:min(9vw,9vh);translate:-50% -50%}
+#target{position:absolute;border-radius:50%;font-size:5vh;padding:.35em;translate:-50% -50%;display:none}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:1/1){
+h1{top:2%;font-size:9vw}header{top:10%;font-size:min(3.6vw,2.25vh)}nav{width:94%;justify-content:center;flex-wrap:wrap;gap:1.5vh 2vw;bottom:3%}nav button{min-width:27vw;padding:.3em .3em .55em}nav strong{font-size:4vh}
+#pet{bottom:29%;width:min(83vw,41vh);height:min(83vw,41vh)}#message{bottom:71%;font-size:3.6vw}#prop{bottom:27%}#paws{bottom:0}#paws div{height:34vh}#field img{width:31vw}}
+@media(max-height:500px){body{font-size:12px}header{font-size:11px}nav{bottom:3%}nav button{padding:.25em .5em .45em}#message{bottom:79%}#pet{height:54vh;width:54vh}#panel img{width:18vh}}
+</style>
+<link rel=stylesheet href=style.css>
+<main id=world>
+<h1>Guard <b>Kitties</b></h1>
+<div id=furniture></div><div id=pet><img id=hero src=cat.webp></div>
+<div id=waterline></div><div id=paws><div></div><div></div></div>
+<div id=prop class=center></div><div id=dark></div>
+<div id=field><img src=cat.webp><span>🍎</span></div>
+<header><div><button id=info><div id=face></div><div><span id=nameTag></span> ▾<div id=xp><i></i></div></div></button><div id=stats></div></div>
+<div><div id=right><div class=box id=stars></div><button aria-label="Sound" id=sound>🔊</button></div><button id=switch>🐾 Be the cat</button><div id=extras><button class=gold id=roomBtn>🏠 My room</button><button id=dress>👕 Customize</button><button id=book>📒 Checklist</button></div></div></header><button id=mood></button>
+<div id=message></div><button id=target>🥊</button>
+<nav></nav><section class=box id=panel hidden></section>
+</main><dialog id=studio><div class=preview><img id=model alt="Your kitten"><div><button id=randomize>🎲 Surprise me</button> <button id=resetLook>Reset</button></div></div><article><section><h2>Kitty closet</h2><input id=nickname maxlength=14 aria-label="Kitty name" placeholder="Kitty name"></section><div id=tabs></div><div id=options></div><footer><button id=cancel>Cancel</button><button class=gold id=saveLook>Save look</button></footer></article></dialog><script src=game.js></script><script src=closet.js></script><script src=life.js></script></html>
