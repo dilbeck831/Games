@@ -398,8 +398,8 @@ function makeStreet(){
     beam(...prev,...q,2.75-u*.85,tint,rush&&j>6?'light':'fur');dot(...q,2.72-u*.85,2.72-u*.85,2.72-u*.85,tint,'fur');prev=q
    }
  }
- function beastModel(dog,step,king=false){
-   const body=king?0x554169:dog?0x9c512f:0x746076,skin=dog?0x432a29:0xef99a3;
+ function beastModel(dog,step,king=false,mutant=false){
+   const body=mutant?(dog?0xa53bd2:0x4ac899):king?0x554169:dog?0x9c512f:0x746076,skin=dog?0x432a29:0xef99a3;
    const y=(dog?17:10)+abs(sin(step))*(dog?2.8:1.3);
    egg(0,y,0,16,9,8,body,'fur');
    egg(13,y+5,0,9,8,7,body,'fur');
@@ -799,6 +799,46 @@ function makeStreet(){
  }
  function sideRoom(center){
   const market=run.room.market;
+  const id=run.room.id;
+  if(id>=3){
+   const pet=id===3,shop=id===4;
+   box(center,-5,0,w*2+1000,10,1000,pet?0x43666b:shop?0x714137:0x46325c);
+   box(center,170,-152,w*2+1000,400,15,pet?0x153138:shop?0x511d27:0x231a3b);
+   for(let i=Math.floor((center-w)/160)-1;i<=Math.ceil((center+w)/160)+1;i++){
+    const x=i*160;
+    box(x,0,0,2,1,380,0x251631);
+    if(pet){
+     for(const y of [35,105]){
+      box(x,y,-122,144,64,30,0x0e2028);
+      box(x,y-31,-103,148,5,44,0x598b88,'iron');
+      for(let k=-4;k<=4;k++)if(k||i%2)box(x+k*16,y,-90,3,60,4,0x819595,'iron');
+      if((i+y)%3)for(let s of [-1,1])dot(x+s*6+8,y,-99,3,2,2,0xcaff45,'light')
+     }
+     box(x,148,-100,104,5,6,0x7effcc,'light');
+     plane(x,3,-51,100,95,0x45ff99,'glow',-PI/2)
+    }else if(shop){
+     box(x,40,-118,158,80,36,0xbba894);
+     for(let k=-2;k<=2;k++)box(x+k*32,40,-99,2,80,2,0x60464a);
+     box(x,84,-116,160,9,54,0x472523);
+     box(x,174,-88,161,6,6,0x999890,'iron');
+     for(let s of [-1,1]){
+      const h=128+10*s;
+      beam(x+38*s,174,-88,x+38*s,h,-88,3,black);
+      box(x+38*s,h,-88,35,24,4,0xb8c5ca,'iron');
+      box(x+38*s,h-11,-88,35,3,4,0xffffff,'light')
+     }
+     plane(x,94,-90,131,89,0xff3827,'glow')
+    }else{
+     box(x,87,-125,106,144,9,0x151127);
+     box(x,89,-118,93,128,4,0x6960ac,'light');
+     dot(x+19,117,-114,16,16,2,0xfff7ce,'light');
+     box(x,90,-109,6,135,5,0x1c1530);box(x,90,-109,97,7,5,0x1c1530);
+     for(let s of [-1,1])box(x+55*s,84,-99,28,171,14,0x572652,'cloth');
+     plane(x,1,-12,114,150,0x946bff,'glow',-PI/2)
+    }
+   }
+   return
+  }
   const ground=market?0x9b7060:0x2b474b;
   box(center,-5,0,w*2+1000,10,1000,ground);
   box(center,180,-158,w*2+1000,420,15,market?0x22445c:0x192937);
@@ -886,7 +926,7 @@ function makeStreet(){
    batch=active;for(const a of active.values())a.count=0;
    if(run.room)sideRoom(center);
    else if(routeName()){
-    const x=hatchX(),z=Z(255),tint=district%10===1?0x64ffad:0xffb742;
+    const x=hatchX(),z=Z(255),tint=[0,0x64ffad,0xffb742,0xcaff45,0xff5142,0xcd88ff][district%10];
     form('rod',x,1,z,28,2,28,0x12202b);
     for(let i=-2;i<=2;i++)box(x+i*8,2,z,3,2,39-5*abs(i),0x768896,'iron');
     for(let i=0;i<16;i++)dot(x+28*cos(i*PI/8),3,z+28*sin(i*PI/8),2,2,2,tint,'light');
@@ -982,7 +1022,11 @@ function makeStreet(){
         if(!o.dead||o.age<.48){
          const k=o.dead?Math.max(.01,1-o.age/.48):1;
          group(o.x,o.dead?sin(o.age*6.5)*26:0,z,k*(o.species==='dog'?1.1:.76),side);
-         beastModel(o.species==='dog',o.step);parent.identity()
+         beastModel(o.species==='dog',o.step,false,o.mutant);
+         if(o.mutant){
+          for(let i=-1;i<=1;i++)form('cone',8*i,o.species==='dog'?29:22,0,4,13,4,0xcaff36,'light');
+          plane(0,2,0,52,38,0x81ff38,'glow',-PI/2)
+         }parent.identity()
         }
         continue
        }

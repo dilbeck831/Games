@@ -24,7 +24,7 @@ function finishClaw(id,cancel=false){
  cancelCharge()
 }
 function growth(){return 1+.02*(run.fullness||0)}
-function starterReach(){return run.starter===1?1+.1*run.rank:1}
+function starterReach(){return (run.cleaver?1.35:1)*(run.starter===1?1+.1*run.rank:1)}
 function slashSize(p){return starterReach()*growth()*(p.power?111:59)*(1+.25*run.level[0])*1.3}
 function directedHit(p,o,aim){
  const x=(o.x-p.x)/slashSize(p),y=(o.y-p.y)/50;
@@ -61,7 +61,7 @@ function instinct(dt,p){
 function drawInstinct(project){
  const p=cat,h=p.grip,e=p.focus;
  if(mode!=='play')return;
- g.save();drawArsenal(project);drawBolts(project);drawLanding(project,p);
+ g.save();drawDetour(project);drawArsenal(project);drawBolts(project);drawLanding(project,p);
  if(h?.aim&&e&&!e.dead&&foes.includes(e)){
   const [x,y]=project(e.x,e.y),[X]=project(e.x+18,e.y);
   g.beginPath();g.ellipse(x,y,abs(X-x),5,0,0,Math.PI*2);

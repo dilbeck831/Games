@@ -211,7 +211,7 @@ function update(dt){run.time+=dt;
 run.fury=Math.max(0,run.fury-dt);run.window=Math.max(0,run.window-dt);if(!run.window)run.kos=0;
 inlineTick(dt);if(!cat.z)run.air=0;inputBuffer(dt);let p=cat,[a,b]=axes();p.inv-=dt;p.swipe-=dt;p.dash-=dt;p.slide=Math.max(0,(p.slide||0)-dt);p.kick=Math.max(0,(p.kick||0)-dt);
 let oldZ=p.z,wasAir=p.z>0,fall=-p.v;p.z=Math.max(0,p.z+p.v*dt);p.v=p.z?p.v-780*dt:0;
-let fast=p.dash>dashDelay-dashTime;motion(dt,p,a,b,fast,wasAir&&!p.z,fall);streetTick(dt,p,b,oldZ,fall);
+let fast=p.dash>dashDelay-dashTime;relicTick(fast);motion(dt,p,a,b,fast,wasAir&&!p.z,fall);streetTick(dt,p,b,oldZ,fall);
 foods=foods.filter(o=>{if(Math.hypot(p.x-o.x,p.y-o.y)<Math.max(run.starter===2?20+25*run.rank:0,run.bell>0||run.level[4]?(run.bell>0?175:60)+20*run.level[4]:0)){o.x+=(p.x-o.x)*dt*9;o.y+=(p.y-o.y)*dt*9}if(abs(p.x-o.x)<23&&abs(p.y-o.y)<17){emit(o.x,o.y-15,16,mint);reward(o.x,o.y-28,p.z>15?'AIR':'',(p.z>15?150:100)*(1+.5*run.level[3]),mint);run.fish++;if(run.room)run.room.count++;meals++;if(run.gear>=5)run.fullness=Math.min(15,(run.fullness||0)+1);return false}return true});
 arsenalTick(p,fast,wasAir&&!p.z);wildTick(dt);tickPower(dt);for(let e of foes){if(e.dead)continue;e.stun-=dt;let dx=p.x-e.x,dy=p.y-e.y,m=Math.hypot(dx,dy);if(run.tank&&fast&&m<31&&!e.untargetable){impactEnemy(e,p.dir,1.6,'RAM!');continue}if(e.rider){
  if(e.stun<=0)scatter(e,p,dt,m);
@@ -226,7 +226,7 @@ if(e.patrol&&m>190&&!e.lure&&e.stun<=0){
 }
 if(tactics(e,p,dt,dx,dy,m))continue;
 if(e.rush||e.stun>0){dx=p.x-e.x;dy=p.y-e.y;m=Math.hypot(dx,dy)}
-else {e.dir=Math.sign(dx)||1;let v=(e.species?111:52+stage*10+e.id%3*5)*dt/Math.max(1,m);e.x+=dx*v;e.y+=dy*v;e.step+=dt*(10+stage+e.id%3);e.lean=dx/Math.max(1,m)}
+else {e.dir=Math.sign(dx)||1;let v=(e.mutant?148:e.species?111:52+stage*10+e.id%3*5)*dt/Math.max(1,m);e.x+=dx*v;e.y+=dy*v;e.step+=dt*(10+stage+e.id%3);e.lean=dx/Math.max(1,m)}
 if(!p.dodge&&fast&&!p.power&&p.inv<=0&&m<28&&e.risk!==true){e.risk=p.dx*dx+p.dy*dy<0}
 if(fast&&e.risk&&!p.dodge&&!p.power&&p.inv<=0&&p.dx*dx+p.dy*dy>0&&m<29){p.dodge=true;gainFury(5);juice.close=1;run.slow=.21+.07*clamp(juice.speed/500,0,1);reward(p.x,p.y-58,'SLIP!',175);jolt(.22,p.dir);cue(990,155,.095,.22,p.x)}
 if(!fast)e.risk=false;
@@ -242,7 +242,7 @@ function actor(o){let x=round(o.x-cam),y=round(o.y);if(x< -115||x>w+115)return;i
 if(o.kind==1){y-=16+round(3*sin(t*4+x*.02));g.save();g.translate(x,y);g.scale(1.65,1.65);drawFish(0,0);g.restore();return}
 if(o.kind==3){let col=o.id%2?'#29877e':'#ba663a';r(x-17,y-30,34,31,ink);r(x-15,y-28,30,26,col);r(x-14,y-27,28,3,o.id%2?mint:gold);if(o.id%2){r(x-19,y-33,38,5,ink);for(let a=-10;a<=10;a+=5)r(x+a,y-21,2,16,'#225361')}else{line(x-12,y-22,x+11,y-5,gold,3);line(x+11,y-22,x-12,y-5,gold,3)}weathered(x,y,o.id);return}
 if(o.kind==4){r(x-34,y-42,68,43,ink);r(x-31,y-40,62,37,'#b46139');for(let a of [-13,13])sprite(kitty,x+a-11,y-45,fur);r(x-32,y-31,64,29,'#ea9351');r(x-35,y-32,70,5,gold);return}
-if(o.species&&o.dead)return;if(o.species)return flatCritter(o,x,y);if(o.kind==2)walker(o,x,y);else tabby(o,x,y)}
+if(o.species&&o.dead)return;if(o.mutant)oval(x,y-12,21,15,'#aaff6699');if(o.species)return flatCritter(o,x,y);if(o.kind==2)walker(o,x,y);else tabby(o,x,y)}
 let street=null;
 try{street=makeStreet()}catch(err){console.warn('3D initialization',err);$('#cinema').hidden=true}
 const drawList=[];
