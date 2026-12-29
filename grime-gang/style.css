@@ -1,0 +1,13 @@
+.stage:not(.studio .stage){background:radial-gradient(ellipse at 50% 48%,#fff4df 0,#e1ceff 47%,#b299dd 90%);isolation:isolate}
+#hero{cursor:grab}#hero:active{cursor:grabbing}
+.turn{position:absolute;bottom:13.8%;display:flex;gap:6px;align-items:center;justify-content:center;width:100%;font-size:13px}
+.turn button,.zoom{min-height:32px;font-size:13px;padding:4px 9px;border:2px solid;box-shadow:0 2px;border-radius:25px}.turn button{background:#fff9e7dd}
+#deg{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.tabs{gap:1px}.tabs button{padding:4px;font-size:12px}.panel{padding:16px}.tile{background:radial-gradient(#fffdf3,#e8ddc9);overflow:hidden}.tile.on{background:radial-gradient(#f9ffb2,var(--g))}.tile canvas{height:clamp(80px,13vh,142px)}.tile.on:after{font-size:13px}.grid{padding:2px 2px 6px}.hats{max-height:clamp(240px,38vh,406px);overflow:auto;scrollbar-width:thin}
+@media(min-width:761px){main:not(.studio) .stage{max-height:790px;position:sticky;top:10px}.turn{bottom:12.8%}.panel .tabs button{min-width:46px}.panel .tabs{overflow-x:auto}}
+@media(max-width:760px) and (orientation:portrait){.stage:not(.studio .stage){height:42dvh;min-height:310px}#hero{height:88%;top:-1%}.turn{bottom:14.5%}.turn button,.zoom{font-size:11px;min-height:27px}.tabs button{font-size:10px;min-width:36px;padding:1px;flex:auto}.tabs{scrollbar-width:none}.panel{padding:8px}.tile canvas{height:8vh}.hats{max-height:26vh}.grid{gap:6px}.tile{padding:3px}.turn{gap:4px}}
+@media(orientation:landscape) and (max-height:520px){.turn{bottom:19%}.turn button{min-height:24px;font-size:11px}.tile canvas{height:60px}.stage #hero{height:88%;top:-1%}.stage footer{bottom:5px}.stage footer input{font-size:15px;padding:4px;min-height:34px}.zoom{font-size:11px}.hats{max-height:none}}
+.tile canvas:only-child{border-radius:10px}
+#hero{border-radius:16px}
+@media(max-width:760px) and (orientation:portrait){.stage footer input{font-size:16px}.stage .top{gap:4px}.top .zoom{padding:4px 6px}.stage .top svg{width:18px;height:18px}#hero{height:86%;top:-1.5%}.turn{bottom:15%}}
+@media(max-width:700px) and (orientation:landscape){.stage .top{gap:3px;left:5px;right:5px}.stage .top button{font-size:11px}.top svg{width:16px}.stage footer{gap:4px}.stage footer input{font-size:13px}}
