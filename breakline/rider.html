@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Breakline • Skater</title>
+<style>
+@font-face{font-family:Anton;src:url(anton-latin-400-normal.woff2)}@font-face{font-family:Barlow;src:url(barlow-condensed-latin-700-normal.woff2)}
+*{box-sizing:border-box}body{min-height:100dvh;margin:0;background:radial-gradient(ellipse at 52% 43%,#526271,#19232c 79%);color:white;font:18px Barlow,sans-serif;touch-action:none;user-select:none}canvas{background:radial-gradient(ellipse at 52% 43%,#526271,#19232c 79%);position:fixed;inset:0}section,footer,header{position:fixed;left:max(4vw,env(safe-area-inset-left));right:max(4vw,env(safe-area-inset-right));display:flex;align-items:center;gap:8px}header{top:5vh;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}b{font:clamp(24px,4vw,52px)/1 Anton;transform:skew(-6deg)}b span{color:#ff5822}button,a{font:inherit;cursor:pointer;background:#101921a6;border:1px solid #ffffff38;border-radius:6px;color:inherit;padding:8px 14px;text-decoration:none;text-align:center}button.active{background:#fc5827;border-color:transparent;color:#121920}section{top:50%;transform:translateY(-50%);flex-direction:column;align-items:stretch;right:auto}footer{bottom:max(4vh,env(safe-area-inset-bottom));justify-content:center}input{width:28vw;accent-color:#ff5727}small{position:fixed;right:4vw;bottom:21vh;color:#d3dee8;pointer-events:none} @media(orientation:portrait){section{top:auto;bottom:14vh;flex-direction:row;right:4vw;justify-content:center;transform:none}small{bottom:22vh}button,a{font-size:16px;padding:8px}b{font-size:22px}}@media(max-height:480px){section{gap:3px;top:53%}button,a{padding:5px 11px;font-size:16px}small{bottom:25vh}}
+</style>
+<body><canvas></canvas><header><b>BREAK<span>LINE</span></b><div><a href="Breakline.glb" download>Save GLB</a> <a href="./">Play</a></div></header>
+<section></section><small>Drag to orbit</small>
+<footer><button id=play>Pause</button><input aria-label="Animation time" type=range min=0 max=1000 value=0><button id=rig>Skeleton</button><button id=zoom>Zoom</button></footer>
+<script src="three.min.js"></script><script src="rider.js"></script>
+<script>
+const T=THREE,$=s=>document.querySelector(s),canvas=$('canvas'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.03,50),r=buildRider(T),sk=new T.SkeletonHelper(r.root)
+sk.material.depthTest=false;sk.renderOrder=5;sk.visible=false
+scene.add(r.mesh,sk,new T.HemisphereLight(0xf5faff,0xc4afb1,1.65))
+for(let [x,y,z,p,c] of [[4,5,2,2.25,0xffe5cc],[-3,3,-4,3.2,0xcdeaff]]){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);scene.add(l)}
+let shadow=new T.Mesh(new T.CircleGeometry(.64,64),new T.MeshBasicMaterial({color:0x101820,transparent:true,opacity:.54}));shadow.rotation.x=-Math.PI/2;scene.add(shadow)
+let mode,t=0,angle=-.77,pitch=.08,drag,paused=false,closeUp=false,last=performance.now()
+for(let label of ['Carve','Ollie','Kickflip','Indy','Grind']){
+ let b=document.createElement('button');b.textContent=label;$('section').append(b);b.onclick=()=>{for(let a of $('section').children)a.classList.toggle('active',a===b);mode=label;t=paused?.5:0};if(!mode)b.click()
+}
+function pause(p){paused=p;$('#play').textContent=p?'Run':'Pause'}
+$('#play').onclick=()=>pause(!paused);$('input').oninput=e=>{pause(true);t=e.target.value/1000}
+$('#rig').onclick=e=>e.target.classList.toggle('active',sk.visible=!sk.visible)
+$('#zoom').onclick=e=>e.target.classList.toggle('active',closeUp=!closeUp)
+canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{if(drag){angle+=(e.clientX-drag.clientX)*.012;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-drag.clientY)*.009));drag=e}}
+canvas.onlostpointercapture=()=>drag=null
+function resize(){renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+onresize=resize;resize()
+function frame(now){
+ if(!paused)t=(t+Math.min(60,now-last)/2900)%1;last=now;$('input').value=t*1000;r.sample(mode,t)
+ let y=.87+r.root.position.y*.69,d=(closeUp?2.55:4.12)*Math.max(1,.64/camera.aspect)
+ camera.position.set(d*Math.cos(angle)*Math.cos(pitch),y+d*Math.sin(pitch),d*Math.sin(angle)*Math.cos(pitch));camera.lookAt(0,y,0)
+ shadow.material.opacity=.56-r.root.position.y*.58;renderer.render(scene,camera);requestAnimationFrame(frame)
+}
+frame(last)
+</script></body></html>
