@@ -31,7 +31,7 @@ const pipes=[{start:160,end:192,side:-1},{start:256,end:304,side:0},{start:352,e
 const practiceLines=[[0,0],[90,4.65],[394,-4.65],[251,0],[347,0],[155,-1],[459,1]]
 let upper=null,returning=0,wallKick=0,carry=0,level=-1
 function resetLines(){
- upper=null;returning=wallKick=carry=0;level=-1
+ upper=null;returning=wallKick=carry=0;level=-1;streetHeading=streetYaw=0
 }
 function deckAt(t){
  return decks.findIndex(([a,b])=>t>=a&&t<b)
@@ -60,7 +60,7 @@ function arcTravel(off,step,p,d){
 }
 function pipeLaunch(p,side,up){
  wallKick=side;carry=0;crossSpeed=0
- streetLaunch(p.side?'Quarterpipe':'Halfpipe',up)
+ streetLaunch(p.side?'Quarterpipe':'Halfpipe',up*streetLaunchScale)
 }
 function reserved(d,side){
  return pipeAt(d,side)||skyline.some(r=>side===r.side&&d>=r.start&&d<r.start+104)
@@ -77,17 +77,17 @@ function lineTick(d,off){
  if(upper){
   const t=d-upper.start,s=off*upper.side,old=prev-upper.start
   if(s<3.4||t>=88){
-   if(!air)streetLaunch('Roof drop',.3)
+   if(!air)streetLaunch('Roof drop',.3*streetLaunchScale)
    returning=s>=3.4?upper.side:0;upper=null;level=-1
    return
   }
   if(!air){
-   if(old<10&&t>=10)streetLaunch('Rooftop entry',6.4+extraLift())
+   if(old<10&&t>=10)streetLaunch('Rooftop entry',(6.4+extraLift())*streetLaunchScale)
    for(let i=0;i<2;i++){
     const end=decks[i][1]
     if(old<end&&t>=end){
-     if(s<9.2)streetLaunch('Roof gap',clamp(88/speed,4.2,10)+extraLift())
-     else streetLaunch('Roof drop',.35)
+     if(s<9.2)streetLaunch('Roof gap',(clamp(88/speed,4.2,10)+extraLift())*streetLaunchScale)
+     else streetLaunch('Roof drop',.35*streetLaunchScale)
     }
    }
   }
@@ -151,7 +151,8 @@ function overRoof(r,X,Z){
 }
 // Lateral speed is relative to the street, so bends carry a neutral rider
 // around the corner at the same distance from the curb.
-let crossSpeed=0,escapeTime=0
+let crossSpeed=0,escapeTime=0,streetHeading=0,streetYaw=0
+const streetGravity=9.8,streetLaunchScale=Math.sqrt(streetGravity/22)
 function streetMove(dt,target){
  const d=-z,off=x-lane(d),slope=lane(d+.5)-lane(d-.5)
  const steering=orbitTime>0&&air?0:turn
@@ -187,13 +188,34 @@ function streetMove(dt,target){
   desired=clamp((upper.side*6.75-off)*3,-5,5)
  }
  crossSpeed=mix(crossSpeed,desired,1-Math.exp(-dt*(flight?28:onPipe?23:air?20:17)))
+ const roofAssist=!target&&upper&&d>=upper.start+10&&d<upper.start+21&&abs(steering)<.18
+ const freeCarve=!target&&!flight&&!exit&&!(onPipe&&!air)&&!roofAssist&&!grinding
+ if(freeCarve){
+  // Wheels follow the board. Holding a steer keeps yawing, so the path is an arc.
+  const rate=mix(air?.62: .78,air?.38:.46,clamp(speed/20,0,1))
+  if(abs(steering)>.08){
+   streetYaw=steering*rate
+   streetHeading=clamp(streetHeading+streetYaw*dt,air?-.42:-.58,air?.42:.58)
+  }else{
+   streetYaw=0
+   streetHeading=mix(streetHeading,0,1-Math.exp(-dt*(air?1.1:1.35)))
+  }
+  crossSpeed=speed*Math.sin(streetHeading)
+ }else{
+  streetYaw=0
+  streetHeading=Math.atan2(crossSpeed,Math.max(4,speed))
+ }
  const wide=upper&&d>=upper.start+10?upper.side:returning
  const limit=wide?12.1:5.25
  const curved=onPipe&&!air
  const raw=curved?arcTravel(off,crossSpeed*dt,pipe,d):off+crossSpeed*dt
  const move=clamp(raw,wide===-1?-limit:-5.25,wide===1?limit:5.25)
- if(abs(move)>=limit&&crossSpeed*move>0&&!curved)crossSpeed=0
+ if(abs(move)>=limit&&crossSpeed*move>0&&!curved){
+  crossSpeed=0
+  streetHeading=mix(streetHeading,0,1-Math.exp(-dt*3.2))
+ }
  let forward=speed/Math.hypot(1,slope+(move-off)/(dt*Math.max(5,speed)))
+ if(freeCarve)forward=speed*Math.cos(streetHeading)
  if(curved){
   const fade=ease((d-pipe.start)/4)*ease((pipe.end-d)/5)
   forward=mix(forward,Math.sqrt(Math.max((speed*.085)**2,speed*speed-crossSpeed*crossSpeed)),fade)
@@ -203,7 +225,8 @@ function streetMove(dt,target){
  let heading=Math.atan2(nx-x,next-d)
  if(curved)heading=Math.atan2(crossSpeed+slope*forward,forward)
  if(flight)heading=wallKick*1.46*clamp(vy/5,-1,1)
- angle=mix(angle,heading,1-Math.exp(-dt*(onPipe?26:15)))
+ if(freeCarve)heading=streetHeading
+ angle=mix(angle,heading,1-Math.exp(-dt*(freeCarve?18:onPipe?26:15)))
  const uz=-forward/speed
  if(target)pullToRail(target,uz,dt)
  return streetTick(dt,nx,-next,target,uz)
@@ -244,7 +267,7 @@ function followSide(r){
  if(!next||!pressed.grind)return false
  const ahead=Math.max(0,z-next.b),flight=clamp(ahead/speed+.14,.33,1.06)
  const rise=railTop(next,z-speed*flight)-y
- grinding=false;air=true;vy=clamp(rise/flight+11*flight,2.4,11.5)
+ grinding=false;air=true;vy=clamp(rise/flight+(streetGravity/2)*flight,1.6,11.5*streetLaunchScale)
  edgeGrace=.18;lock=0;grindBuffer=1.3;grindIntent=true;dropRequest=false
  repeatRail=r;bankIn=0
  return true
@@ -254,9 +277,9 @@ function grindSide(r,dt){
  angle=heading;z-=speed*dt*cos(heading)
  x=lane(-z)+r.offset;y=railTop(r,z)
  if(z<r.a){
-  if(r.run){grinding=false;streetLaunch('Sign drop',1.1);lock=.1;return}
+  if(r.run){grinding=false;streetLaunch('Sign drop',1.1*streetLaunchScale);lock=.1;return}
   if(followSide(r))return
-  grinding=false;air=true;edgeGrace=.18;vy=.75;lock=.06;tipTime=0
+  grinding=false;air=true;edgeGrace=.18;vy=.75*streetLaunchScale;lock=.06;tipTime=0
  }
 }
 function streetFloor(X,Z){
@@ -282,10 +305,10 @@ function streetTick(dt,nx,nz,target,uz){
  lineTick(d,nx-c)
  if(!air&&!canopy&&!upper&&!returning){
   for(const j of streetJumps)if(-z<j.end&&d>=j.end&&abs(x-j.x)<j.w){
-   air=true;manual=false;gap='Street kicker';edgeGrace=.18;vy=5.6+j.h+speed*.085+extraLift();bankIn=0;hit(260);break
+   air=true;manual=false;gap='Street kicker';edgeGrace=.18;vy=(5.6+j.h+speed*.085+extraLift())*streetLaunchScale;bankIn=0;hit(260);break
   }
   if(!air&&-z<Math.floor(d/100)*100+31&&d%100>=31&&speed>7){
-   air=true;manual=false;gap='Stair gap';vy=2.5;edgeGrace=.18;bankIn=0;hit(170)
+   air=true;manual=false;gap='Stair gap';vy=2.5*streetLaunchScale;edgeGrace=.18;bankIn=0;hit(170)
   }
  }
  sampleRailEnd(nz,uz)
@@ -294,7 +317,7 @@ function streetTick(dt,nx,nz,target,uz){
  const floor=streetFloor(x,z)
  if(air){
   const prev=y
-  vy-=22*dt;y+=vy*dt
+  vy-=streetGravity*dt;y+=vy*dt
   // One-way fabric deck. Cross from above, never pull riders up from the street.
   if(!upper&&vy<0&&Math.abs(nx-c)>3.3){
    for(const r of sideLines){

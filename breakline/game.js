@@ -295,16 +295,16 @@ function releasePop(){
  lateRail=null
  let power=clamp(charge/.3,0,1),w=approach()
  if(street&&air&&['Street kicker','Rooftop entry','Roof gap','Halfpipe','Quarterpipe'].includes(gap)&&edgeGrace>0){
-  vy+=1.3+power*2.1;edgeGrace=0;hit(310);return
+  vy+=(1.3+power*2.1)*Math.sqrt(9.8/22);edgeGrace=0;hit(310);return
  }
  if(street&&!air&&!grinding&&!fall){
   const off=x-lane(-z),p=pipeAt(-z,Math.sign(off))
   if(p&&pipeHeight(p,-z,off)>.4){
-   pipeLaunch(p,Math.sign(off),9.7+power*2+extraLift());edgeGrace=0;return
+   pipeLaunch(p,Math.sign(off),(9.7+power*2+extraLift())*Math.sqrt(9.8/22));edgeGrace=0;return
   }
-  if(upper)return jump(7.5+2.2*power,power,true)
+  if(upper)return jump((7.5+2.2*power)*Math.sqrt(9.8/22),power,true)
   const lip=streetJumps.find(j=>abs(x-j.x)<j.w&&-z>j.end-3.2&&-z<=j.end)
-  if(lip){gap='Street kicker';return jump(8.2+power*2.4+lip.h*.5,power,true)}
+  if(lip){gap='Street kicker';return jump((8.2+power*2.4+lip.h*.5)*Math.sqrt(9.8/22),power,true)}
  }
  // Only natural edge exits get late pop. Never re-arm on an intentional jump.
  if(air&&!vert&&edgeGrace>0){
@@ -323,10 +323,10 @@ function releasePop(){
   }
   if(charge>.1){
    if(!w.hip){queuedWall=w;popPower=power;return w.pool?poolLaunch(rim(x,z)):launch(w)}
-   queuedWall=null;return jump(6.8+2.4*power,power,true)
+   queuedWall=null;return jump(street?(6.8+2.4*power)*Math.sqrt(9.8/22):6.8+2.4*power,power,true)
   }
  }
- jump(6.8+2.4*power,power)
+ jump(street?(6.8+2.4*power)*Math.sqrt(9.8/22):6.8+2.4*power,power)
 }
 function jump(v=7.4,power=0,flat=false){
  lateRail=null
@@ -351,7 +351,7 @@ function jump(v=7.4,power=0,flat=false){
  if(street&&!grinding&&!canopy&&!upper){
   const off=x-lane(-z)
   const lip=abs(off)>3&&sideLines.find(r=>r.kind==='Awning'&&r.side*off>0&&z>=r.a&&z-r.b<speed*.65)
-  if(lip)v=Math.max(v,Math.sqrt(44*(lip.height+.59))-speed*.09+power*.9)
+  if(lip)v=Math.max(v,(Math.sqrt(44*(lip.height+.59))-speed*.09+power*.9)*Math.sqrt(9.8/22))
  }
  let w=!flat&&approach()
  if(w){if(!queuedWall)popPower=power;queuedWall=w;speed=Math.max(7.8,speed);bankIn=0;hint(w.hip?'Hip launch ready':'Pop ready  •  Trick at the lip',.8);return}
@@ -458,7 +458,7 @@ function requestInvert(){
  else if(queuedWall)pendingInvert=job
 }
 function beginInvert(job){
- let left=vert?vert.d-vert.t:(vy+Math.sqrt(vy*vy+44*Math.max(0,y-ground(x,z))))/22
+ let gAir=street?9.8:22,left=vert?vert.d-vert.t:(vy+Math.sqrt(vy*vy+2*gAir*Math.max(0,y-ground(x,z))))/gAir
  if(left<.34){hint('Tap Flip earlier in the air',.8);return}
  invert={...job,t:0,d:clamp(left-.065,.30,.55)}
  orbitTime=sweep=0;stickAngle=null;releaseSpin=true
@@ -666,7 +666,7 @@ function updateSpin(dt,target){
  if(spinMode){
   spinHeld+=dt
   if(pressed.spin&&spinHeld>.23&&abs(rotationGoal-spin)<.55){
-   let remain=vert?vert.d-vert.t:(vy+Math.sqrt(Math.max(0,vy*vy+44*(y-ground(x,z)))))/22
+   let gAir=street?9.8:22,remain=vert?vert.d-vert.t:(vy+Math.sqrt(Math.max(0,vy*vy+2*gAir*(y-ground(x,z)))))/gAir
    if(remain>.25)rotationGoal+=rotationDir*pi
   }
   spin+=clamp(rotationGoal-spin,-12.5*dt,12.5*dt)
@@ -1002,7 +1002,8 @@ function tick(dt){
   let run=pressed.pop&&speed<13.6+momentum*.65
   if(street){
    const descent=clamp((grade(-z)-grade(-z+.2))*5,0,.52)
-   const accel=9.8*descent+2.1+push*(push<0?13:3.7)+(pressed.pop?5:0)-.014*speed*speed-abs(turn)*1.4
+   // Slope supplies the drive. Drag is set so a steady descent settles near the old cruising speed.
+   const accel=9.8*descent+push*(push<0?13:3.2)+(pressed.pop?4.2:0)-.0052*speed*speed-abs(turn)*.7-abs(Math.sin(angle))*speed*.08
    speed=clamp(speed+accel*dt,4,21+momentum*.65)
   }else if(bmx){
    let pedal=pressed.pop?1:Math.max(0,push)
@@ -1096,7 +1097,9 @@ function ridePose(dt){
      aim=face*sin(angle)*Math.sign(offset)
      bank=-Math.sign(offset)*face*cos(angle)
     }
-    bank-=turn*fast*.24;twist-=turn*.19
+    const yaw=typeof streetYaw==='number'?streetYaw:0
+    const carveLean=clamp(Math.atan(speed*yaw/9.8),-.42,.42)
+    bank-=carveLean;twist-=turn*.28
     tuck=fast*.54+.05*sin(wheelTravel*1.7)
    }else if(outdoor||hall){
     let p=rim(x,z)
@@ -1114,7 +1117,7 @@ function ridePose(dt){
   if(!m.time)m.entry=slope
   m.time+=dt
   let height=Math.max(0,y-ground(x,z))
-  let left=vert?vert.d-vert.t:clamp((vy+Math.sqrt(vy*vy+44*height))/22,0,2)
+  let gAir=street?9.8:22,left=vert?vert.d-vert.t:clamp((vy+Math.sqrt(vy*vy+2*gAir*height))/gAir,0,3)
   let f=vert?vert.t/vert.d:m.time/(m.time+left)
   let arch=sin(pi*f),side=vert?(vert.sign||vert.arcSign||1):Math.sign(turn||1)
   let wall=vert&&!vert.recatch,catching=vert&&(vert.catchEdge||vert.path==='rail'||vert.path==='coping')
