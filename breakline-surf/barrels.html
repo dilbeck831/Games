@@ -1,0 +1,43 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Breakline · Barrel review</title>
+<style>body{max-width:1240px;margin:1rem auto;background:#05242e;color:#edfffc;font:15px system-ui;padding:0 14px}a,small{color:#8ff2db}button,select{background:#ff9366;color:#082430;border:0;padding:10px 16px;font-weight:700;border-radius:8px}select{background:#cefff3}#results{display:grid;grid-template-columns:1fr 1fr;gap:12px}img{display:block;width:100%;margin-bottom:12px}iframe{position:absolute;top:0;left:0;pointer-events:none;opacity:.001;border:none;transform-origin:top left;transform:scale(.5)}h2{font-size:16px}h1{margin:.6em 0;font-size:26px}</style>
+<a href="./">← Ride wave</a><h1>Through the barrel</h1>
+<select id="quality"><option value="1">Balanced</option><option value="0">Performance</option><option value="2">Ultra</option></select> <button id="compare">Match frames</button>
+<p id="status">Replay the same line from open face to the inside of the curl.</p>
+<div id="results"></div>
+<script>
+const pick=x=>document.getElementById(x)
+async function run(v){
+ const node=document.createElement('section')
+ node.innerHTML='<h2>V'+v+'</h2>'
+ pick('results').append(node)
+ const box=document.createElement('iframe')
+ box.width=768;box.height=352
+ const html=await(await fetch(v===29?'v29.html':'v30.html')).text()
+ const ready=new Promise(resolve=>box.onload=resolve)
+ const hook=`
+ last=Infinity;run=true
+ window.takeFrame=(ticks,steer)=>{
+   stick=[steer,0]
+   for(let i=0;i<ticks;i++)step(1/120)
+   draw(1/30)
+   return renderer.domElement.toDataURL()
+ }
+ `
+ box.srcdoc=html.replace('low=quality===0\nrenderer.info','mode=quality='+pick('quality').value+';low=quality===0;\nrenderer.info').replace('renderer.setSize(innerWidth, innerHeight);','renderer.setPixelRatio(1);renderer.setSize(innerWidth, innerHeight);').replace('resize();\nrequestAnimationFrame(frame);','resize();\n'+hook).replace('localStorage.breaklineQuality = mode;','').replace('localStorage.surfMute = quiet;','').replace("localStorage.setItem('surf6-'+key,'1')","void 0")
+ document.body.append(box);await ready
+ let prev=0
+ for(const [tick,name] of [[237,'Behind the board'],[386,'Approach'],[414,'Entry'],[530,'Under the lip'],[630,'Inside'],[702,'Deep pocket']]){
+  pick('status').textContent='V'+v+' · '+name
+  const img=document.createElement('img')
+  img.alt=name+' · V'+v;img.src=box.contentWindow.takeFrame(tick-prev,0);prev=tick
+  node.append(img);await img.decode()
+ }
+ box.remove()
+}
+pick('compare').onclick=async()=>{
+ pick('quality').disabled=pick('compare').disabled=true;pick('results').replaceChildren()
+ try{await run(29);await run(30);pick('status').textContent='Matched frames · 768 × 352 · '+pick('quality').selectedOptions[0].text}
+ catch(e){pick('status').textContent=e.message}
+ finally{pick('quality').disabled=pick('compare').disabled=false}
+}
+</script>

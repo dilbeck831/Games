@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Breakline • Ride lab</title>
+<style>
+*{box-sizing:border-box}body{background:#072632;color:#f8f4e6;font:16px/1.5 system-ui;margin:4vw auto;width:min(94%,1150px)}
+h1{font-size:clamp(29px,5vw,58px);letter-spacing:-.05em;margin:8px 0} small,a{color:#8af1d7}button{border:none;background:#ff8959;color:#092431;font-weight:bold;font-size:15px;border-radius:2em;padding:14px 22px;cursor:pointer}button:disabled{opacity:.65}
+#out{display:grid;grid-template-columns:1fr 1fr;gap:1em}img{width:100%;display:block}article{min-width:0}p{max-width:80ch;color:#c2d8dc}pre{white-space:pre-wrap;font:14px/1.6 system-ui}iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}#live{position:relative}h2{letter-spacing:-.04em}#status{padding:12px 0}select{padding:9px;background:#153b48;color:white}
+</style>
+<a href="./">← Back to Breakline</a><h1>Compare the same ride</h1>
+<p>V33 Balanced and V34 Balanced use the same wave, input script and drawing size. Keep the tab visible. The simulation advances 1/30 s per rendered frame. Each run warms up for 10 frames. The first frame includes loading and shader startup.</p>
+<select id="size"><option value="480">480 × 270</option><option value="832">832 × 468</option><option value="1280">1280 × 720</option></select>
+<select id="count"><option>100</option><option>300</option><option>600</option></select>
+<button id="go">Run comparison</button>
+<div id="status" role="status"></div><div id="live"></div>
+<div id="out"></div>
+<p>1% low is 1,000 divided by the average of the slowest 1% of frame intervals in milliseconds. Browser frame intervals include presentation and scheduling. Draws and triangles include extra rendering passes. Heap is the browser estimate where exposed, shared across the page. Texture and geometry counts are WebGL allocations, not VRAM bytes. Frame captures are made after timing using a replay. Cached assets can change load times.</p>
+<script src="lab.js"></script>
